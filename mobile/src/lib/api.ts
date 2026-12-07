@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
-import type { Person, Profile, Suggestion } from "./types";
+import type { ClassMembership, ClassView, Likes, Person, Profile, Suggestion } from "./types";
 
 /**
  * Where the local server runs. On a phone with Expo Go, "localhost" is the
@@ -62,4 +62,57 @@ export async function getNearbyStores(lat: number, lon: number, type: string): P
   const params = new URLSearchParams({ lat: String(lat), lon: String(lon), type });
   const { stores } = await request<{ stores: NearbyStore[] }>(`/api/stores?${params}`);
   return stores;
+}
+
+// ---- Class gift draw ("Таен Дядо Коледа") ----
+
+function classHeaders(membership?: Pick<ClassMembership, "memberToken" | "adminToken">): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (membership?.memberToken) headers["X-Token"] = membership.memberToken;
+  if (membership?.adminToken) headers["X-Admin-Token"] = membership.adminToken;
+  return headers;
+}
+
+export function createClass(input: {
+  name: string;
+  priceLimitEur: number;
+  exchangeDate?: string;
+  adminName?: string;
+}): Promise<{ groupId: string; adminToken: string; memberToken?: string; group: ClassView }> {
+  return request("/api/groups", { method: "POST", headers: classHeaders(), body: JSON.stringify(input) });
+}
+
+export function joinClass(code: string, name: string): Promise<{ groupId: string; memberToken: string; group: ClassView }> {
+  return request("/api/groups/join", { method: "POST", headers: classHeaders(), body: JSON.stringify({ code, name }) });
+}
+
+export function getClass(m: ClassMembership): Promise<ClassView> {
+  return request(`/api/groups/${m.groupId}`, { headers: classHeaders(m) });
+}
+
+export function updateClass(m: ClassMembership, changes: { priceLimitEur?: number; exchangeDate?: string }): Promise<ClassView> {
+  return request(`/api/groups/${m.groupId}`, { method: "PUT", headers: classHeaders(m), body: JSON.stringify(changes) });
+}
+
+export function saveLikes(m: ClassMembership, likes: Likes): Promise<ClassView> {
+  return request(`/api/groups/${m.groupId}/likes`, { method: "PUT", headers: classHeaders(m), body: JSON.stringify(likes) });
+}
+
+export function removeClassMember(m: ClassMembership, memberId: string): Promise<ClassView> {
+  return request(`/api/groups/${m.groupId}/members/${memberId}`, { method: "DELETE", headers: classHeaders(m) });
+}
+
+export function classAction(m: ClassMembership, action: "draw" | "reset" | "reveal"): Promise<ClassView> {
+  return request(`/api/groups/${m.groupId}/${action}`, { method: "POST", headers: classHeaders(m), body: "{}" });
+}
+
+export function getClassSuggestions(
+  m: ClassMembership,
+  options: { refine?: string; avoid?: string[] } = {},
+): Promise<SuggestResponse> {
+  return request(`/api/groups/${m.groupId}/suggestions`, {
+    method: "POST",
+    headers: classHeaders(m),
+    body: JSON.stringify(options),
+  });
 }
