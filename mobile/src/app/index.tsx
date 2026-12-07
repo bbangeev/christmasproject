@@ -51,6 +51,17 @@ export default function HomeScreen() {
         )}
       </Card>
 
+      <Pressable onPress={() => router.push("/class")}>
+        <Card style={{ borderColor: colors.gold, borderWidth: 2 }}>
+          <Text style={styles.title}>🎅 Таен Дядо Коледа в класа</Text>
+          <Text style={styles.small}>
+            {data.classes?.length
+              ? `Вашите класове: ${data.classes.map((c) => c.name).join(", ")}`
+              : "Всеки подарява на случайно изтеглен съученик, без той да знае. Създайте клас или влезте с код."}
+          </Text>
+        </Card>
+      </Pressable>
+
       <SectionTitle>Хора</SectionTitle>
       {data.people.length === 0 && (
         <Text style={[styles.small, { marginBottom: 12 }]}>

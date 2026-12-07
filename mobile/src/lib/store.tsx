@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { AppData, Gift, Person } from "./types";
+import type { AppData, ClassMembership, Gift, Person } from "./types";
 
 const STORAGE_KEY = "christmas-gifts/v1";
 
@@ -14,6 +14,8 @@ type Store = {
   updateGift: (personId: string, giftId: string, changes: Partial<Gift>) => void;
   removeGift: (personId: string, giftId: string) => void;
   setTotalBudget: (value: number | undefined) => void;
+  addClass: (membership: Omit<ClassMembership, "joinedAt">) => void;
+  removeClass: (groupId: string) => void;
   resetAll: () => void;
 };
 
@@ -61,6 +63,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       removeGift: (personId, giftId) =>
         mapPerson(personId, (p) => ({ ...p, gifts: p.gifts.filter((g) => g.id !== giftId) })),
       setTotalBudget: (value) => setData((d) => ({ ...d, totalBudgetEur: value })),
+      addClass: (membership) =>
+        setData((d) => ({
+          ...d,
+          classes: [
+            ...(d.classes ?? []).filter((c) => c.groupId !== membership.groupId),
+            { ...membership, joinedAt: Date.now() },
+          ],
+        })),
+      removeClass: (groupId) => setData((d) => ({ ...d, classes: (d.classes ?? []).filter((c) => c.groupId !== groupId) })),
       resetAll: () => setData({ people: [] }),
     }),
     [data, loaded, mapPerson],

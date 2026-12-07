@@ -56,9 +56,48 @@ export type Person = {
   suggestions?: Suggestion[];
   gifts: Gift[];
   createdAt: number;
+  /** Set when this person is my Secret Santa match in a class draw. */
+  classGroupId?: string;
+};
+
+/** A class gift draw ("Таен Дядо Коледа") I created or joined. */
+export type ClassMembership = {
+  groupId: string;
+  name: string;
+  /** Proves to the server that I am this participant. */
+  memberToken?: string;
+  /** Only on the administrator's phone. */
+  adminToken?: string;
+  joinedAt: number;
+};
+
+/** The "what I like" card a student fills in for whoever draws them. */
+export type Likes = {
+  age?: number;
+  hobbies?: string;
+  wishes?: string;
+  dislikes?: string;
+};
+
+/** What the server shows me about a class group. */
+export type ClassView = {
+  id: string;
+  code: string;
+  name: string;
+  priceLimitEur: number;
+  exchangeDate?: string;
+  isAdmin: boolean;
+  members: { id: string; name: string; hasLikes: boolean }[];
+  drawn: boolean;
+  revealed: boolean;
+  me?: { id: string; name: string; likes?: Likes };
+  myRecipient?: { id: string; name: string; likes?: Likes };
+  myGiver?: { id: string; name: string };
+  pairs?: { giver: string; recipient: string }[];
 };
 
 export type AppData = {
   totalBudgetEur?: number;
   people: Person[];
+  classes?: ClassMembership[];
 };
