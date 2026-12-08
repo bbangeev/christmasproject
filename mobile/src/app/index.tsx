@@ -4,7 +4,9 @@ import { Link, router } from "expo-router";
 import { useStore } from "../lib/store";
 import { christmasCountdown } from "../lib/countdown";
 import { formatEur, isPersonOverBudget, personSpent, summarize } from "../lib/budget";
-import { Button, Card, SectionTitle, colors, styles } from "../components/ui";
+import { Button, Card, EmptyState, Loading, SectionTitle, colors, styles } from "../components/ui";
+
+const giftCount = (n: number) => (n === 0 ? "още няма подаръци" : n === 1 ? "1 подарък" : `${n} подаръка`);
 
 export default function HomeScreen() {
   const { data, loaded } = useStore();
@@ -16,7 +18,7 @@ export default function HomeScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  if (!loaded) return <View style={styles.screen} />;
+  if (!loaded) return <View style={styles.screen}><Loading /></View>;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -51,7 +53,7 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      <Pressable onPress={() => router.push("/class")}>
+      <Pressable onPress={() => router.push("/class")} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
         <Card style={{ borderColor: colors.gold, borderWidth: 2 }}>
           <Text style={styles.title}>🎅 Таен Дядо Коледа в класа</Text>
           <Text style={styles.small}>
@@ -64,15 +66,24 @@ export default function HomeScreen() {
 
       <SectionTitle>Хора</SectionTitle>
       {data.people.length === 0 && (
-        <Text style={[styles.small, { marginBottom: 12 }]}>
-          Добавете първия човек, на когото искате да подарите нещо. Опишете го и ще получите идеи за подаръци.
-        </Text>
+        <EmptyState
+          emoji="🎁"
+          title="Още няма никого в списъка"
+          text="Добавете първия човек, на когото искате да подарите нещо. Опишете го и ще получите идеи за подаръци."
+        />
       )}
       {data.people.map((p) => (
-        <Pressable key={p.id} onPress={() => router.push({ pathname: "/person/[id]", params: { id: p.id } })}>
+        <Pressable
+          key={p.id}
+          onPress={() => router.push({ pathname: "/person/[id]", params: { id: p.id } })}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+        >
           <Card>
             <View style={styles.row}>
-              <Text style={styles.title}>{p.name}</Text>
+              <Text style={[styles.title, { flex: 1, marginRight: 8 }]} numberOfLines={1}>
+                {p.name}
+              </Text>
               <Text style={[styles.small, isPersonOverBudget(p) && { color: colors.warning }]}>
                 {formatEur(personSpent(p))}
                 {p.budgetEur !== undefined ? ` / ${formatEur(p.budgetEur)}` : ""}
@@ -81,7 +92,7 @@ export default function HomeScreen() {
             <Text style={styles.small}>
               {[p.relationship, p.age !== undefined ? `${p.age} г.` : undefined].filter(Boolean).join(" · ") || "—"}
               {"  ·  "}
-              {p.gifts.length} подаръка
+              {giftCount(p.gifts.length)}
             </Text>
           </Card>
         </Pressable>

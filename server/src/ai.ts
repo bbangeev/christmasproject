@@ -81,7 +81,7 @@ export async function suggestGifts(req: SuggestRequest): Promise<SuggestResult &
   });
 
   if (response.stop_reason === "refusal") {
-    throw new RefusedError("The AI declined this request. Try rewording the description.");
+    throw new RefusedError("AI отказа тази заявка. Опитайте да промените описанието.");
   }
   if (!response.parsed_output) {
     throw new Error(`The AI answer could not be read (stop reason: ${response.stop_reason}).`);

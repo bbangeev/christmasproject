@@ -65,3 +65,11 @@ test("formatEur", () => {
   assert.equal(formatEur(20), "20 €");
   assert.equal(formatEur(19.5), "19.50 €");
 });
+
+test("parseNumber accepts commas and ignores empty or invalid text", async () => {
+  const { parseNumber } = await import("./number.ts");
+  assert.equal(parseNumber("12,50"), 12.5);
+  assert.equal(parseNumber(" 30 "), 30);
+  assert.equal(parseNumber(""), undefined);
+  assert.equal(parseNumber("abc"), undefined);
+});

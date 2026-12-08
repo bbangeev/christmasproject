@@ -1,14 +1,10 @@
 import { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { ScrollView } from "react-native";
 import { router } from "expo-router";
 import { useStore } from "../../lib/store";
 import { createClass } from "../../lib/api";
-import { Button, Card, Chip, Field, styles, colors } from "../../components/ui";
-
-const toNumber = (s: string) => {
-  const n = Number(s.replace(",", "."));
-  return s.trim() === "" || !Number.isFinite(n) ? undefined : n;
-};
+import { parseNumber } from "../../lib/number";
+import { Button, Card, Chip, ErrorBox, Field, styles } from "../../components/ui";
 
 /** The administrator creates a class group and sets the price limit. */
 export default function NewClassScreen() {
@@ -22,7 +18,7 @@ export default function NewClassScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const create = async () => {
-    const priceLimitEur = toNumber(limit);
+    const priceLimitEur = parseNumber(limit);
     if (!name.trim()) return setError("Въведете име на класа.");
     if (priceLimitEur === undefined || priceLimitEur < 5) return setError("Лимитът трябва да е поне 5 €.");
     if (takesPart && !adminName.trim()) return setError("Въведете вашето име или махнете отметката „Участвам“.");
@@ -55,7 +51,7 @@ export default function NewClassScreen() {
         <Chip label={takesPart ? "✓ Участвам и аз в тегленето" : "Не участвам (само организирам)"} active={takesPart} onPress={() => setTakesPart(!takesPart)} />
         {takesPart && <Field label="Вашето име *" value={adminName} onChangeText={setAdminName} placeholder="както ви знаят в класа" />}
       </Card>
-      {error && <Text style={{ color: colors.warning, marginBottom: 8 }}>{error}</Text>}
+      {error && <ErrorBox message={error} />}
       <Button title="Създай клас" onPress={create} loading={loading} />
     </ScrollView>
   );

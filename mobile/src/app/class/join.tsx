@@ -3,7 +3,7 @@ import { ScrollView, Text } from "react-native";
 import { router } from "expo-router";
 import { useStore } from "../../lib/store";
 import { joinClass } from "../../lib/api";
-import { Button, Card, Field, colors, styles } from "../../components/ui";
+import { Button, Card, ErrorBox, Field, styles } from "../../components/ui";
 
 /** A student joins a class with the code from the administrator. */
 export default function JoinClassScreen() {
@@ -31,17 +31,22 @@ export default function JoinClassScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Card>
+        <Text style={[styles.small, { marginBottom: 10 }]}>
+          Кодът е 6 знака и го дава администраторът (учителят). Телефонът трябва да е в същия Wi-Fi като компютъра със
+          сървъра.
+        </Text>
         <Field
           label="Код на класа"
           value={code}
-          onChangeText={(t) => setCode(t.toUpperCase())}
+          onChangeText={(t) => setCode(t.toUpperCase().replace(/\s/g, ""))}
+          maxLength={6}
           autoCapitalize="characters"
           autoCorrect={false}
           placeholder="напр. K7M2QX"
         />
         <Field label="Вашето име" value={name} onChangeText={setName} placeholder="име и инициал на фамилията" />
       </Card>
-      {error && <Text style={{ color: colors.warning, marginBottom: 8 }}>{error}</Text>}
+      {error && <ErrorBox message={error} />}
       <Button title="Влез" onPress={join} loading={loading} />
     </ScrollView>
   );

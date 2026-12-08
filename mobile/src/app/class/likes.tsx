@@ -3,7 +3,7 @@ import { ScrollView, Text } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useStore } from "../../lib/store";
 import { getClass, saveLikes } from "../../lib/api";
-import { Button, Card, Field, colors, styles } from "../../components/ui";
+import { Button, Card, EmptyState, ErrorBox, Field, Loading, styles } from "../../components/ui";
 
 const toNumber = (s: string) => {
   const n = Number(s);
@@ -20,10 +20,11 @@ export default function LikesScreen() {
   const [wishes, setWishes] = useState("");
   const [dislikes, setDislikes] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingCard, setLoadingCard] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!membership) return;
+    if (!membership) return setLoadingCard(false);
     getClass(membership)
       .then((view) => {
         const likes = view.me?.likes;
@@ -33,7 +34,8 @@ export default function LikesScreen() {
         setWishes(likes.wishes ?? "");
         setDislikes(likes.dislikes ?? "");
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingCard(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [membership?.groupId]);
 
@@ -42,7 +44,17 @@ export default function LikesScreen() {
   if (!membership?.memberToken) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-        <Text style={styles.body}>Само участниците попълват картичка.</Text>
+        <EmptyState emoji="📮" title="Само участниците попълват картичка" text="Вие организирате класа, без да участвате в тегленето.">
+          <Button title="Назад" onPress={() => router.back()} />
+        </EmptyState>
+      </ScrollView>
+    );
+  }
+
+  if (loadingCard) {
+    return (
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <Loading message="Зареждаме вашата картичка…" />
       </ScrollView>
     );
   }
@@ -79,7 +91,7 @@ export default function LikesScreen() {
         <Field label="Какво бих искал(а) да получа" value={wishes} onChangeText={setWishes} placeholder="нещо малко за бюрото, сладко…" multiline />
         <Field label="Какво НЕ искам" value={dislikes} onChangeText={setDislikes} placeholder="парфюми, шоколад (алергия)…" multiline />
       </Card>
-      {error && <Text style={{ color: colors.warning, marginBottom: 8 }}>{error}</Text>}
+      {error && <ErrorBox message={error} />}
       <Button title="Запази картичката" onPress={save} loading={loading} />
       {first === "1" && <Button title="По-късно" variant="secondary" onPress={goToClass} />}
     </ScrollView>

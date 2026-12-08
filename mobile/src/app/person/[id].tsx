@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useStore } from "../../lib/store";
 import { getSuggestions } from "../../lib/api";
+import { confirm } from "../../lib/confirm";
 import { NEXT_STATUS, formatEur, isPersonOverBudget, personPlanned, personSpent } from "../../lib/budget";
 import { REFINE_OPTIONS, STATUS_LABEL } from "../../lib/strings";
 import type { Suggestion } from "../../lib/types";
 import { SuggestionCard } from "../../components/SuggestionCard";
-import { Button, Card, Chip, SectionTitle, colors, styles } from "../../components/ui";
+import { Button, Card, Chip, DEMO_NOTICE, EmptyState, ErrorBox, Notice, SectionTitle, Thinking, colors, styles } from "../../components/ui";
 
 export default function PersonScreen() {
   const { id, suggest } = useLocalSearchParams<{ id: string; suggest?: string }>();
@@ -15,6 +16,7 @@ export default function PersonScreen() {
   const person = data.people.find((p) => p.id === id);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastRefine, setLastRefine] = useState<string | undefined>();
   const [demo, setDemo] = useState(false);
   const autoStarted = useRef(false);
 
@@ -22,6 +24,7 @@ export default function PersonScreen() {
     if (!person) return;
     setLoading(true);
     setError(null);
+    setLastRefine(refine);
     try {
       const avoid = refine ? person.suggestions?.map((s) => s.title) : undefined;
       const result = await getSuggestions(person, { refine, avoid });
@@ -46,7 +49,9 @@ export default function PersonScreen() {
   if (!person) {
     return (
       <View style={[styles.screen, styles.content]}>
-        <Text style={styles.body}>Този човек не е намерен.</Text>
+        <EmptyState emoji="🤷" title="Този човек не е намерен" text="Може да е бил изтрит.">
+          <Button title="Назад" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+        </EmptyState>
       </View>
     );
   }
@@ -63,17 +68,10 @@ export default function PersonScreen() {
     });
 
   const confirmDelete = () =>
-    Alert.alert("Изтриване", `Да изтрием ли ${person.name} и всичките му подаръци?`, [
-      { text: "Отказ", style: "cancel" },
-      {
-        text: "Изтрий",
-        style: "destructive",
-        onPress: () => {
-          removePerson(person.id);
-          router.back();
-        },
-      },
-    ]);
+    confirm("Изтриване", `Да изтрием ли ${person.name} и всички подаръци за него/нея?`, "Изтрий", () => {
+      removePerson(person.id);
+      router.back();
+    });
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -89,7 +87,9 @@ export default function PersonScreen() {
       </Card>
 
       <SectionTitle>Списък с подаръци</SectionTitle>
-      {person.gifts.length === 0 && <Text style={[styles.small, { marginBottom: 8 }]}>Запазете идеи отдолу.</Text>}
+      {person.gifts.length === 0 && (
+        <EmptyState emoji="📝" title="Списъкът е празен" text="Натиснете „Запази в списъка“ при идея, която ви харесва." />
+      )}
       {person.gifts.map((g) => (
         <Card key={g.id}>
           <View style={styles.row}>
@@ -102,7 +102,11 @@ export default function PersonScreen() {
               active={g.status !== "idea"}
               onPress={() => updateGift(person.id, g.id, { status: NEXT_STATUS[g.status] })}
             />
-            <Pressable onPress={() => removeGift(person.id, g.id)}>
+            <Pressable
+              onPress={() => confirm("Махни подаръка", `Да махнем ли „${g.title}“ от списъка?`, "Махни", () => removeGift(person.id, g.id))}
+              accessibilityRole="button"
+              hitSlop={8}
+            >
               <Text style={{ color: colors.warning }}>Махни</Text>
             </Pressable>
           </View>
@@ -123,14 +127,14 @@ export default function PersonScreen() {
       )}
 
       <SectionTitle>Идеи за подаръци</SectionTitle>
-      {demo && (
-        <Text style={[styles.small, { color: colors.warning, marginBottom: 8 }]}>
-          Демо режим: добавете API ключ в server/.env за истински предложения.
-        </Text>
+      {demo && <Notice>{DEMO_NOTICE}</Notice>}
+      {error && !loading && <ErrorBox message={error} onRetry={() => loadSuggestions(lastRefine)} />}
+      {loading && <Thinking />}
+      {!person.suggestions && !loading && !error && <Button title="Покажи идеи" onPress={() => loadSuggestions()} />}
+      {person.suggestions?.length === 0 && !loading && (
+        <EmptyState emoji="🤔" title="Няма идеи този път" text="Опитайте „Нови идеи“ или добавете повече за човека." />
       )}
-      {error && <Text style={{ color: colors.warning, marginBottom: 8 }}>{error}</Text>}
-      {!person.suggestions && <Button title="Покажи идеи" onPress={() => loadSuggestions()} loading={loading} />}
-      {person.suggestions?.map((s) => (
+      {!loading && person.suggestions?.map((s) => (
         <SuggestionCard key={s.title} suggestion={s} saved={isSaved(s)} onSave={() => save(s)} />
       ))}
       {person.suggestions && (
@@ -138,7 +142,7 @@ export default function PersonScreen() {
           <Text style={[styles.label, { marginTop: 4 }]}>Искате други идеи?</Text>
           <View style={styles.wrap}>
             {REFINE_OPTIONS.map((o) => (
-              <Chip key={o.label} label={o.label} onPress={() => !loading && loadSuggestions(o.value)} />
+              <Chip key={o.label} label={o.label} disabled={loading} onPress={() => loadSuggestions(o.value)} />
             ))}
           </View>
           <Button title="Нови идеи" variant="secondary" onPress={() => loadSuggestions("Suggest different ideas.")} loading={loading} />

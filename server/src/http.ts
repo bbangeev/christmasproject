@@ -10,13 +10,13 @@ export function sendError(res: Response, error: unknown) {
   } else if (error instanceof RefusedError) {
     res.status(422).json({ error: error.message });
   } else if (error instanceof Anthropic.AuthenticationError) {
-    res.status(500).json({ error: "The API key in server/.env is not valid." });
+    res.status(500).json({ error: "API ключът в server/.env не е валиден. Проверете го или го махнете за демо режим." });
   } else if (error instanceof Anthropic.RateLimitError) {
-    res.status(429).json({ error: "Too many requests. Wait a moment and try again." });
+    res.status(429).json({ error: "Твърде много заявки. Изчакайте малко и опитайте пак." });
   } else if (error instanceof Anthropic.APIError) {
-    res.status(502).json({ error: `AI service error (${error.status})` });
+    res.status(502).json({ error: `AI услугата върна грешка (${error.status}). Опитайте пак след малко.` });
   } else {
     console.error(error);
-    res.status(500).json({ error: "Something went wrong." });
+    res.status(500).json({ error: "Нещо се обърка на сървъра. Опитайте пак." });
   }
 }

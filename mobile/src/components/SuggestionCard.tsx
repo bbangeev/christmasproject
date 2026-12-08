@@ -6,7 +6,7 @@ import { formatEur } from "../lib/budget";
 import { CATEGORY_LABEL } from "../lib/strings";
 import { onlineMayArriveLate, onlineShopLinks } from "../lib/shops";
 import { getNearbyStores, type NearbyStore } from "../lib/api";
-import { Button, Card, Chip, colors, styles } from "./ui";
+import { Button, Card, Chip, ErrorBox, colors, styles } from "./ui";
 
 /** One gift idea with its reason, where to buy it online and stores nearby. */
 export function SuggestionCard({ suggestion, onSave, saved }: { suggestion: Suggestion; onSave: () => void; saved: boolean }) {
@@ -20,7 +20,7 @@ export function SuggestionCard({ suggestion, onSave, saved }: { suggestion: Sugg
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        setError("Няма разрешение за местоположение.");
+        setError("Няма разрешение за местоположение. Разрешете го в настройките на телефона или използвайте онлайн магазините.");
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -31,6 +31,9 @@ export function SuggestionCard({ suggestion, onSave, saved }: { suggestion: Sugg
       setLoading(false);
     }
   };
+
+  const openLink = (url: string) =>
+    Linking.openURL(url).catch(() => setError("Линкът не може да се отвори на това устройство."));
 
   return (
     <Card>
@@ -44,7 +47,7 @@ export function SuggestionCard({ suggestion, onSave, saved }: { suggestion: Sugg
       <Text style={[styles.label, { marginTop: 10 }]}>Къде да го купя онлайн</Text>
       <View style={styles.wrap}>
         {onlineShopLinks(suggestion.searchQuery).map((link) => (
-          <Chip key={link.name} label={link.name} onPress={() => Linking.openURL(link.url)} />
+          <Chip key={link.name} label={link.name} onPress={() => openLink(link.url)} />
         ))}
       </View>
       {onlineMayArriveLate() && (
@@ -56,7 +59,9 @@ export function SuggestionCard({ suggestion, onSave, saved }: { suggestion: Sugg
       {stores === null ? (
         <Button title="Магазини наблизо" variant="secondary" onPress={findStores} loading={loading} />
       ) : stores.length === 0 ? (
-        <Text style={styles.small}>Няма намерени подходящи магазини в радиус 3 км.</Text>
+        <Text style={[styles.small, { marginVertical: 6 }]}>
+          Няма намерени подходящи магазини в радиус 3 км. Опитайте онлайн магазините отгоре.
+        </Text>
       ) : (
         <View style={{ marginTop: 6 }}>
           <Text style={styles.label}>Магазини наблизо</Text>
@@ -68,14 +73,14 @@ export function SuggestionCard({ suggestion, onSave, saved }: { suggestion: Sugg
               {(s.address || s.openingHours) && (
                 <Text style={styles.small}>{[s.address, s.openingHours].filter(Boolean).join(" · ")}</Text>
               )}
-              <Text style={{ color: colors.red, fontWeight: "600" }} onPress={() => Linking.openURL(s.directionsUrl)}>
+              <Text style={{ color: colors.red, fontWeight: "600" }} onPress={() => openLink(s.directionsUrl)}>
                 Упътване →
               </Text>
             </View>
           ))}
         </View>
       )}
-      {error && <Text style={[styles.small, { color: colors.warning }]}>{error}</Text>}
+      {error && !loading && <ErrorBox message={error} />}
 
       <Button title={saved ? "✓ Запазен" : "Запази в списъка"} onPress={onSave} disabled={saved} />
     </Card>

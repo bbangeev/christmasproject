@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
 
 export const colors = {
@@ -12,6 +12,8 @@ export const colors = {
   muted: "#7A6A64",
   border: "#EADFD8",
   warning: "#C2410C",
+  warningBg: "#FFF4EC",
+  goldBg: "#FFF8E1",
 };
 
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
@@ -37,6 +39,8 @@ export function Button({
     <Pressable
       onPress={onPress}
       disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: bg, borderColor: variant === "primary" ? bg : fg, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 },
@@ -47,9 +51,19 @@ export function Button({
   );
 }
 
-export function Chip({ label, onPress, active }: { label: string; onPress?: () => void; active?: boolean }) {
+export function Chip({ label, onPress, active, disabled }: { label: string; onPress?: () => void; active?: boolean; disabled?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, active && { backgroundColor: colors.green, borderColor: colors.green }]}>
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityState={{ selected: active, disabled }}
+      style={({ pressed }) => [
+        styles.chip,
+        active && { backgroundColor: colors.green, borderColor: colors.green },
+        { opacity: disabled ? 0.5 : pressed ? 0.7 : 1 },
+      ]}
+    >
       <Text style={[styles.chipText, active && { color: "#fff" }]}>{label}</Text>
     </Pressable>
   );
@@ -87,7 +101,80 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   return <Text style={styles.sectionTitle}>{children}</Text>;
 }
 
+/** Big spinner with a message, for the first load of a screen. */
+export function Loading({ message = "Зареждане…" }: { message?: string }) {
+  return (
+    <View style={styles.centerBox}>
+      <ActivityIndicator size="large" color={colors.red} />
+      <Text style={[styles.small, { marginTop: 10, textAlign: "center" }]}>{message}</Text>
+    </View>
+  );
+}
+
+const THINKING_TIPS = [
+  "🎄 Разглеждаме интересите…",
+  "🎁 Търсим идеи, които ще зарадват…",
+  "🦌 Проверяваме дали са в бюджета…",
+  "✨ Още малко, подреждаме идеите…",
+];
+
+/** Shown while the AI works. It can take 10–30 seconds, so the text changes to show that something happens. */
+export function Thinking() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setStep((s) => Math.min(s + 1, THINKING_TIPS.length - 1)), 5000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <Card style={{ alignItems: "center", backgroundColor: colors.goldBg, borderColor: colors.gold }}>
+      <ActivityIndicator size="large" color={colors.red} />
+      <Text style={[styles.title, { marginTop: 10, textAlign: "center" }]}>{THINKING_TIPS[step]}</Text>
+      <Text style={[styles.small, { marginTop: 4, textAlign: "center" }]}>Обикновено отнема 10–30 секунди.</Text>
+    </Card>
+  );
+}
+
+/** A friendly message for a list that has nothing in it yet. */
+export function EmptyState({ emoji, title, text, children }: { emoji: string; title: string; text?: string; children?: ReactNode }) {
+  return (
+    <Card style={{ alignItems: "center", paddingVertical: 20 }}>
+      <Text style={{ fontSize: 36 }}>{emoji}</Text>
+      <Text style={[styles.title, { marginTop: 6, textAlign: "center" }]}>{title}</Text>
+      {text && <Text style={[styles.small, { marginTop: 4, textAlign: "center" }]}>{text}</Text>}
+      {children && <View style={{ alignSelf: "stretch", marginTop: 10 }}>{children}</View>}
+    </Card>
+  );
+}
+
+/** An error in a box, with an optional "try again" button. */
+export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <View style={styles.errorBox} accessibilityRole="alert">
+      <Text style={{ color: colors.warning, fontWeight: "600" }}>⚠️ {message}</Text>
+      {onRetry && (
+        <Text onPress={onRetry} style={{ color: colors.red, fontWeight: "700", marginTop: 6 }} accessibilityRole="button">
+          Опитай пак ↻
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** A small yellow note, e.g. "demo mode". */
+export function Notice({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.notice}>
+      <Text style={[styles.small, { color: colors.text }]}>{children}</Text>
+    </View>
+  );
+}
+
+export const DEMO_NOTICE = "Демо режим: показваме примерни идеи. Добавете API ключ в server/.env за истински предложения.";
+
 export const styles = StyleSheet.create({
+  centerBox: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
+  errorBox: { backgroundColor: colors.warningBg, borderColor: colors.warning, borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
+  notice: { backgroundColor: colors.goldBg, borderColor: colors.gold, borderWidth: 1, borderRadius: 12, padding: 10, marginBottom: 12 },
   screen: { flex: 1, backgroundColor: colors.snow },
   content: { padding: 16, paddingBottom: 48 },
   card: { backgroundColor: colors.card, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: colors.border },
