@@ -8,7 +8,8 @@ import { formatEur } from "../../lib/budget";
 import { REFINE_OPTIONS } from "../../lib/strings";
 import type { ClassView, Likes, Suggestion } from "../../lib/types";
 import { SuggestionCard } from "../../components/SuggestionCard";
-import { Button, Card, Chip, Field, SectionTitle, colors, styles } from "../../components/ui";
+import { parseNumber } from "../../lib/number";
+import { Button, Card, Chip, DEMO_NOTICE, EmptyState, ErrorBox, Field, Loading, Notice, SectionTitle, Thinking, colors, styles } from "../../components/ui";
 
 const MIN_MEMBERS = 3;
 
@@ -33,6 +34,9 @@ export default function ClassScreen() {
   const membership = data.classes?.find((c) => c.groupId === id);
   const [view, setView] = useState<ClassView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [ideasError, setIdeasError] = useState<string | null>(null);
+  const [lastRefine, setLastRefine] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [limit, setLimit] = useState("");
   const [ideas, setIdeas] = useState<Suggestion[] | null>(null);
@@ -68,18 +72,21 @@ export default function ClassScreen() {
   if (!membership) {
     return (
       <View style={[styles.screen, styles.content]}>
-        <Text style={styles.body}>Този клас не е намерен на телефона.</Text>
+        <EmptyState emoji="🤷" title="Този клас не е на този телефон" text="Влезте отново с кода от администратора.">
+          <Button title="Влез с код" onPress={() => router.replace("/class/join")} />
+        </EmptyState>
       </View>
     );
   }
 
   const run = async (fn: () => Promise<ClassView>) => {
     setBusy(true);
+    setActionError(null);
     try {
       setView(await fn());
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Грешка.");
+      setActionError(e instanceof Error ? e.message : "Грешка.");
     } finally {
       setBusy(false);
     }
@@ -87,13 +94,14 @@ export default function ClassScreen() {
 
   const loadIdeas = async (refine?: string) => {
     setIdeasLoading(true);
-    setError(null);
+    setIdeasError(null);
+    setLastRefine(refine);
     try {
       const res = await getClassSuggestions(membership, { refine, avoid: refine ? ideas?.map((s) => s.title) : undefined });
       setIdeas(res.suggestions);
       setDemo(res.demo);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Неуспешно зареждане на идеи.");
+      setIdeasError(e instanceof Error ? e.message : "Неуспешно зареждане на идеи.");
     } finally {
       setIdeasLoading(false);
     }
@@ -139,8 +147,8 @@ export default function ClassScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: view?.name ?? membership.name }} />
-      {error && <Text style={{ color: colors.warning, marginBottom: 8 }}>{error}</Text>}
-      {!view && !error && <Text style={styles.small}>Зареждане…</Text>}
+      {error && <ErrorBox message={error} onRetry={refresh} />}
+      {!view && !error && <Loading message="Зареждаме класа…" />}
 
       {view && (
         <>
@@ -196,23 +204,21 @@ export default function ClassScreen() {
               </Card>
 
               <SectionTitle>Идеи до {formatEur(view.priceLimitEur)}</SectionTitle>
-              {demo && (
-                <Text style={[styles.small, { color: colors.warning, marginBottom: 8 }]}>
-                  Демо режим: добавете API ключ в server/.env за истински предложения.
-                </Text>
+              {demo && <Notice>{DEMO_NOTICE}</Notice>}
+              {ideasError && !ideasLoading && <ErrorBox message={ideasError} onRetry={() => loadIdeas(lastRefine)} />}
+              {ideasLoading && <Thinking />}
+              {!ideas && !ideasLoading && !ideasError && <Button title="Покажи идеи за подарък" onPress={() => loadIdeas()} />}
+              {ideas?.length === 0 && !ideasLoading && (
+                <EmptyState emoji="🤔" title="Няма идеи в лимита" text="Опитайте „Нови идеи“." />
               )}
-              {!ideas && <Button title="Покажи идеи за подарък" onPress={() => loadIdeas()} loading={ideasLoading} />}
-              {ideas?.length === 0 && (
-                <Text style={[styles.small, { marginBottom: 8 }]}>Няма идеи в лимита. Опитайте „Нови идеи“.</Text>
-              )}
-              {ideas?.map((s) => (
+              {!ideasLoading && ideas?.map((s) => (
                 <SuggestionCard key={s.title} suggestion={s} saved={isSaved(s)} onSave={() => save(s)} />
               ))}
               {ideas && (
                 <>
                   <View style={styles.wrap}>
                     {REFINE_OPTIONS.map((o) => (
-                      <Chip key={o.label} label={o.label} onPress={() => !ideasLoading && loadIdeas(o.value)} />
+                      <Chip key={o.label} label={o.label} disabled={ideasLoading} onPress={() => loadIdeas(o.value)} />
                     ))}
                   </View>
                   <Button title="Нови идеи" variant="secondary" onPress={() => loadIdeas("Suggest different ideas.")} loading={ideasLoading} />
@@ -239,7 +245,9 @@ export default function ClassScreen() {
 
           <SectionTitle>Участници ({view.members.length})</SectionTitle>
           <Card>
-            {view.members.length === 0 && <Text style={styles.small}>Още няма участници. Споделете кода.</Text>}
+            {view.members.length === 0 && (
+              <Text style={styles.small}>Още няма участници. Напишете кода {view.code} на дъската.</Text>
+            )}
             {view.members.map((m) => (
               <View key={m.id} style={[styles.row, { paddingVertical: 4 }]}>
                 <Text style={styles.body}>
@@ -250,6 +258,9 @@ export default function ClassScreen() {
                   <Text style={styles.small}>{m.hasLikes ? "✓ картичка" : "без картичка"}</Text>
                   {isAdmin && !view.drawn && (
                     <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Премахни ${m.name}`}
+                      hitSlop={10}
                       onPress={() =>
                         confirm("Премахване", `Да премахнем ли ${m.name} от класа?`, "Премахни", () =>
                           run(() => removeClassMember(membership, m.id)),
@@ -267,6 +278,7 @@ export default function ClassScreen() {
           {isAdmin && (
             <>
               <SectionTitle>Администратор</SectionTitle>
+              {actionError && <ErrorBox message={actionError} />}
               <Card>
                 <Field label="Лимит на подаръка (€)" value={limit} onChangeText={setLimit} keyboardType="decimal-pad" />
                 <Button
@@ -275,8 +287,8 @@ export default function ClassScreen() {
                   disabled={limit === String(view.priceLimitEur)}
                   loading={busy}
                   onPress={() => {
-                    const value = Number(limit.replace(",", "."));
-                    if (!Number.isFinite(value) || value < 5) return setError("Лимитът трябва да е поне 5 €.");
+                    const value = parseNumber(limit);
+                    if (value === undefined || value < 5) return setActionError("Лимитът трябва да е поне 5 €.");
                     run(() => updateClass(membership, { priceLimitEur: value }));
                   }}
                 />

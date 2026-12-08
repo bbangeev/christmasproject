@@ -105,7 +105,7 @@ export function shuffle<T>(items: readonly T[], random: (n: number) => number = 
  * and with 3 or more people no two people simply swap gifts.
  */
 export function drawPairs(memberIds: readonly string[], random?: (n: number) => number): Record<string, string> {
-  if (memberIds.length < 2) throw new DrawError("At least 2 people are needed for a draw.");
+  if (memberIds.length < 2) throw new DrawError("Нужни са поне 2 души за теглене.");
   const circle = shuffle(memberIds, random);
   const pairs: Record<string, string> = {};
   circle.forEach((giver, i) => {

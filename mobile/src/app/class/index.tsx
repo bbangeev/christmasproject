@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useStore } from "../../lib/store";
-import { Button, Card, SectionTitle, styles } from "../../components/ui";
+import { Button, Card, EmptyState, SectionTitle, styles } from "../../components/ui";
 
 /** My class gift draws, plus buttons to create or join one. */
 export default function ClassesScreen() {
@@ -21,12 +21,22 @@ export default function ClassesScreen() {
         </Text>
       </Card>
 
-      {classes.length > 0 && <SectionTitle>Моите класове</SectionTitle>}
+      <SectionTitle>Моите класове</SectionTitle>
+      {classes.length === 0 && (
+        <EmptyState emoji="🎅" title="Още не сте в клас" text="Влезте с кода от администратора или създайте нов клас." />
+      )}
       {classes.map((c) => (
-        <Pressable key={c.groupId} onPress={() => router.push({ pathname: "/class/[id]", params: { id: c.groupId } })}>
+        <Pressable
+          key={c.groupId}
+          onPress={() => router.push({ pathname: "/class/[id]", params: { id: c.groupId } })}
+          accessibilityRole="button"
+          style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+        >
           <Card>
             <View style={styles.row}>
-              <Text style={styles.title}>{c.name}</Text>
+              <Text style={[styles.title, { flex: 1, marginRight: 8 }]} numberOfLines={1}>
+                {c.name}
+              </Text>
               <Text style={styles.small}>{c.adminToken ? "администратор" : "участник"}</Text>
             </View>
           </Card>

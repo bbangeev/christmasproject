@@ -52,35 +52,155 @@ The administrator can also change the limit, remove someone who joined by mistak
 
 **For the demo:** all phones must be on the same Wi-Fi as the computer that runs the server. To try it alone, open the app in the browser (`w`) in a normal window and two private windows: each window counts as a different student.
 
-## Run it
+## Run it on any computer (step by step)
 
-You need [Node.js](https://nodejs.org) 20 or newer and the free **Expo Go** app on your phone (or just a browser).
+This guide assumes a fresh Windows or Mac computer with nothing installed. It takes about 15 minutes the first time. You will open **two terminal windows**: one for the server and one for the app. Both must stay open while you use the app.
 
-**1. Start the server** (terminal 1):
+> **Short version** for someone who has done it before: install Node.js LTS and Git, run
+> `git clone https://github.com/bbangeev/christmasproject.git`, then in `server/` run `npm install`, copy `.env.example` to `.env`
+> and run `npm run dev`; in a second terminal, in `mobile/` run `npm install` and `npx expo start`.
+
+### Step 1. Install the tools (once per computer)
+
+1. **Node.js** (runs the server and the app's dev tools). Go to [nodejs.org](https://nodejs.org), download the **LTS** version and install it with the default options. Version **22.13 or newer** is needed.
+2. **Git** (downloads the project). Windows: [git-scm.com/downloads](https://git-scm.com/downloads), install with the default options. Mac: open Terminal and type `git --version`; if it is missing, macOS offers to install it.
+3. **Expo Go** on your phone (optional, to use the app on a real phone): install it from the Google Play Store or the Apple App Store.
+
+Check that it worked. Open a terminal (Windows: press Start, type **PowerShell**, open it. Mac: press Cmd+Space, type **Terminal**) and run:
+
+```bash
+node -v
+git --version
+```
+
+You should see something like `v24.11.0` and `git version 2.x`. If you get "command not found" or "not recognized", close the terminal, open a new one, and try again (a fresh terminal picks up new installs). If it still fails, restart the computer.
+
+### Step 2. Download the project
+
+In the terminal, go to a folder where you want the project (for example your Desktop), then clone it. Type the commands one line at a time and press Enter after each:
+
+```bash
+cd Desktop
+git clone https://github.com/bbangeev/christmasproject.git
+cd christmasproject
+```
+
+The repository is public, so no sign-in is needed. (If you make it private later, Git opens a browser window the first time and asks you to sign in to GitHub.)
+
+On Windows, if `cd Desktop` says the folder doesn't exist, your Desktop is inside OneDrive: use `cd OneDrive\Desktop`.
+
+No Git? On the GitHub page press the green **Code** button → **Download ZIP**, unzip it, and open a terminal in that folder.
+
+### Step 3. Start the server (terminal 1)
 
 ```bash
 cd server
 npm install
-cp .env.example .env      # on Windows: copy .env.example .env
-# open .env and paste your key after ANTHROPIC_API_KEY=  (or leave it empty for demo mode)
+```
+
+`npm install` downloads the libraries the server needs. It takes a minute and prints some warnings; that's fine as long as it doesn't end with `ERR!`.
+
+Now create the settings file `.env` from the example:
+
+```bash
+# Mac / Linux:
+cp .env.example .env
+# Windows (PowerShell):
+copy .env.example .env
+```
+
+**API key (optional).** Open `server/.env` in any text editor (Notepad, VS Code) and paste your key after `ANTHROPIC_API_KEY=`, with no spaces or quotes:
+
+```
+ANTHROPIC_API_KEY=sk-ant-api03-...
+```
+
+Without a key the app still works in **demo mode**: everything works, but gift ideas are always the same sample list. That's enough to show the app. To get a key: sign up at [platform.claude.com](https://platform.claude.com), add a few euros of credit under Billing, then create a key under **API keys**. One request costs a few cents. Never put the key on GitHub or send it in a chat; `.env` is already ignored by Git.
+
+Start the server:
+
+```bash
 npm run dev
 ```
 
-You should see `Gift server running on http://localhost:3001`. Without a key it says it runs in demo mode: the app works, but always shows the same sample ideas.
+You should see:
 
-**2. Start the app** (terminal 2):
+```
+Gift server running on http://localhost:3001
+  From a phone on the same Wi-Fi: http://192.168.1.23:3001
+No ANTHROPIC_API_KEY set: running in demo mode with sample suggestions.
+```
+
+Write down the `192.168…` address; you may need it in step 5. **Leave this terminal open.** On Windows a firewall window may pop up: tick **Private networks** and press **Allow**, otherwise phones can't reach the server.
+
+### Step 4. Start the app (terminal 2)
+
+Open a **second** terminal window, go to the project folder again, and run:
 
 ```bash
-cd mobile
+cd Desktop/christmasproject/mobile
 npm install
 npx expo start
 ```
 
-- **Phone:** scan the QR code with Expo Go (Android) or the Camera app (iPhone). Phone and computer must be on the same Wi-Fi. The app finds the server automatically.
-- **Browser:** press `w`.
-- If the phone can't reach the server, create `mobile/.env` with `EXPO_PUBLIC_API_URL=http://<your-computer-IP>:3001` and restart Expo.
+After a moment you see a big QR code and a menu. **Leave this terminal open too.** Now choose how to open the app:
 
-**Getting an API key:** sign up at [platform.claude.com](https://platform.claude.com), add a few euros of credit, and create a key under API keys. One suggestion request costs roughly a few cents.
+**A. In the browser (easiest, good for a quick test).** Press `w` in the terminal. The app opens at `http://localhost:8081`. Make the window narrow, or press F12 and turn on the phone view, so it looks like a phone.
+
+**B. On your phone with Expo Go.**
+
+1. Connect the phone to the **same Wi-Fi** as the computer.
+2. Android: open Expo Go and tap **Scan QR code**. iPhone: open the normal Camera app and point it at the QR code, then tap the banner.
+3. The first load takes 20–60 seconds. Then the app opens.
+
+**C. On an Android emulator** (if Android Studio is installed): start a virtual device in Android Studio's Device Manager, then press `a` in the Expo terminal.
+
+**D. On the iOS Simulator** (Mac only, needs Xcode from the App Store): press `i` in the Expo terminal.
+
+### Step 5. Check that the app sees the server
+
+In the app, open **Бюджет → Промени** (settings). Under **Връзка със сървъра** it should say **✓ Свързано**. It also says whether you are in demo mode.
+
+If it shows an error instead, see "If something goes wrong" below. The most common fix is to tell the app the server address by hand:
+
+1. In the `mobile` folder create a file named `.env` with one line (use the `192.168…` address from step 3):
+   ```
+   EXPO_PUBLIC_API_URL=http://192.168.1.23:3001
+   ```
+2. Stop Expo with Ctrl+C and run `npx expo start` again.
+
+### Next time
+
+You don't repeat steps 1–2 or `npm install`. Just open two terminals:
+
+```bash
+# terminal 1
+cd Desktop/christmasproject/server
+npm run dev
+
+# terminal 2
+cd Desktop/christmasproject/mobile
+npx expo start
+```
+
+To get the newest version of the code first: `git pull` in the `christmasproject` folder (then `npm install` again in both folders, in case libraries changed).
+
+### If something goes wrong
+
+| Problem | What to do |
+|---|---|
+| `node` or `npm` "is not recognized" / "command not found" | Install Node.js (step 1), then open a **new** terminal. |
+| `npm install` fails with `EBADENGINE` or Expo says Node is too old | Install the current LTS from nodejs.org (22.13 or newer). |
+| PowerShell says "running scripts is disabled on this system" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, and try again. |
+| App says "Няма връзка със сървъра" | Is terminal 1 still running `npm run dev`? Is the phone on the same Wi-Fi? Did you allow Node through the Windows firewall? Try the `EXPO_PUBLIC_API_URL` fix in step 5. |
+| Phone can't open the QR code / it loads forever | School and public Wi-Fi often block phones from talking to computers. Turn on your phone's **hotspot**, connect the computer to it, and run `npx expo start` again. |
+| Expo Go says the project is "incompatible" / needs a different SDK | Update Expo Go from the store. If it still fails, use the browser (`w`) for the demo. |
+| `Port 3001 is already in use` | The server is already running in another window. Close the old window, or set `PORT=3002` in `server/.env` and `EXPO_PUBLIC_API_URL=http://<IP>:3002` in `mobile/.env`. |
+| Expo asks "Use port 8082 instead?" | Press `Y`. It just means 8081 is busy. |
+| Ideas say "Демо режим" though you added a key | Check that `server/.env` (not `.env.example`) has the key, then stop the server (Ctrl+C) and run `npm run dev` again. |
+| "API ключът в server/.env не е валиден" | The key was copied wrong or was deleted. Create a new one at platform.claude.com. |
+| "Магазини наблизо" says there is no permission | Allow location for Expo Go in the phone's settings. In the browser, allow location when it asks. |
+| Something strange after changing `.env` | Stop Expo with Ctrl+C and start it with `npx expo start -c` (clears the cache). |
 
 ## Checks
 
@@ -91,7 +211,7 @@ cd mobile && npm run typecheck && npm test
 
 ## Status
 
-**Done (base version, 2 December):**
+**Done:**
 
 - [x] Project setup: Expo app with navigation, festive theme, local server
 - [x] Home screen with Christmas countdown, budget summary and list of people
@@ -104,6 +224,7 @@ cd mobile && npm run typecheck && npm test
 - [x] Data saved on the phone
 - [x] Unit tests for budget maths, countdown, shop links and store distance
 - [x] Class Secret Santa (7 December): class groups with a join code and price limit, random draw, "what I like" cards, gift ideas within the limit, reveal screen, tests for the draw
+- [x] Polish (8 December): loading spinners and a "the AI is thinking" card, friendly empty states, error boxes with "try again", delete confirmations that also work in the browser, form checks, a server connection check in settings, Bulgarian server error messages, and a step-by-step setup guide
 
 ## Future tasks
 
@@ -115,13 +236,11 @@ Pick these up in order; each one is small. Suggested dates keep you on track for
 - [ ] Test on your own phone with Expo Go, including "Магазини наблизо" (needs location permission).
 - [ ] Edit a person: there is no edit screen yet. Reuse the form in `person/new.tsx` for `person/[id]/edit.tsx`.
 - [ ] Edit a saved gift's price (e.g. the real price after buying). Today the AI estimate is kept.
-- [ ] Delete confirmations use `Alert`, which does nothing in the browser. Use `window.confirm` on web or a small custom dialog.
 
 **Should do (by ~14 Dec)**
 
 - [ ] Show the AI profile in a way the user can correct (edit traits/interests, then regenerate ideas).
 - [ ] Let the user pick a city instead of live location for nearby stores.
-- [ ] Better loading state while the AI thinks (it can take 10–30 seconds), e.g. a festive animation.
 - [ ] App icon and splash screen (`mobile/assets`, `mobile/app.json`).
 - [ ] A "To do" view: all gifts not yet bought or wrapped, across all people.
 

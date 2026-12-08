@@ -7,7 +7,7 @@ import type { ClassMembership, ClassView, Likes, Person, Profile, Suggestion } f
  * phone itself, so we use the computer's address that Expo already knows.
  * Set EXPO_PUBLIC_API_URL in mobile/.env to override.
  */
-function apiBaseUrl(): string {
+export function apiBaseUrl(): string {
   const fromEnv = process.env.EXPO_PUBLIC_API_URL;
   if (fromEnv) return fromEnv.replace(/\/$/, "");
   const host = Constants.expoConfig?.hostUri?.split(":")[0];
@@ -32,13 +32,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`${apiBaseUrl()}${path}`, init);
   } catch {
-    throw new Error("Няма връзка със сървъра. Стартиран ли е (npm run dev в папка server)?");
+    throw new Error(
+      `Няма връзка със сървъра (${apiBaseUrl()}). Проверете дали е стартиран (npm run dev в папка server) и дали телефонът е в същия Wi-Fi.`,
+    );
   }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(body.error ?? `Грешка ${res.status}`);
   }
   return body as T;
+}
+
+/** Checks that the server answers, and whether it has an API key. */
+export function getHealth(): Promise<{ ok: boolean; demo: boolean }> {
+  return request("/api/health");
 }
 
 export function getSuggestions(
