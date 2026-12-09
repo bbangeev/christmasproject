@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import { useStore } from "../lib/store";
 import { christmasCountdown } from "../lib/countdown";
 import { formatEur, isPersonOverBudget, personSpent, summarize } from "../lib/budget";
+import { Garland, Snowdrift } from "../components/Festive";
 import { Button, Card, EmptyState, Loading, SectionTitle, colors, styles } from "../components/ui";
 
 const giftCount = (n: number) => (n === 0 ? "още няма подаръци" : n === 1 ? "1 подарък" : `${n} подаръка`);
@@ -22,14 +23,22 @@ export default function HomeScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Card style={{ backgroundColor: colors.green, borderColor: colors.green }}>
-        <Text style={{ color: "#fff", fontSize: 15 }}>До Бъдни вечер остават</Text>
-        <Text style={{ color: "#fff", fontSize: 32, fontWeight: "800", marginTop: 4 }}>
-          {countdown.isChristmas
-            ? "Весела Коледа! 🎅"
-            : `${countdown.days} дни ${countdown.hours} ч ${countdown.minutes} мин`}
-        </Text>
-      </Card>
+      <View style={hero.box}>
+        <Garland count={12} style={{ marginHorizontal: -8, marginTop: -6, marginBottom: 6 }} />
+        <View style={styles.row}>
+          <View style={{ flex: 1 }}>
+            <Text style={hero.label}>До Бъдни вечер остават</Text>
+            <Text style={hero.count}>
+              {countdown.isChristmas
+                ? "Весела Коледа! 🎅"
+                : `${countdown.days} дни ${countdown.hours} ч ${countdown.minutes} мин`}
+            </Text>
+          </View>
+          <Text style={hero.tree} accessibilityElementsHidden>🎄</Text>
+        </View>
+        <Text style={hero.wish}>Намерете подарък, който ще стопли сърцето ✨</Text>
+        <Snowdrift />
+      </View>
 
       <Card>
         <View style={styles.row}>
@@ -54,7 +63,7 @@ export default function HomeScreen() {
       </Card>
 
       <Pressable onPress={() => router.push("/class")} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
-        <Card style={{ borderColor: colors.gold, borderWidth: 2 }}>
+        <Card style={{ borderColor: colors.gold, borderWidth: 2, backgroundColor: colors.goldBg }}>
           <Text style={styles.title}>🎅 Таен Дядо Коледа в класа</Text>
           <Text style={styles.small}>
             {data.classes?.length
@@ -101,3 +110,20 @@ export default function HomeScreen() {
     </ScrollView>
   );
 }
+
+const hero = StyleSheet.create({
+  box: {
+    backgroundColor: colors.pine,
+    borderRadius: 18,
+    padding: 16,
+    paddingBottom: 34,
+    marginBottom: 14,
+    overflow: "hidden",
+    borderWidth: 2,
+    borderColor: colors.gold,
+  },
+  label: { color: "#F6E7B0", fontSize: 15, fontWeight: "600" },
+  count: { color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 4 },
+  tree: { fontSize: 56, marginLeft: 8 },
+  wish: { color: "#E3F1E7", fontSize: 14, marginTop: 8 },
+});

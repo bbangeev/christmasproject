@@ -202,6 +202,17 @@ To get the newest version of the code first: `git pull` in the `christmasproject
 | "Магазини наблизо" says there is no permission | Allow location for Expo Go in the phone's settings. In the browser, allow location when it asks. |
 | Something strange after changing `.env` | Stop Expo with Ctrl+C and start it with `npx expo start -c` (clears the cache). |
 
+## Web preview (one file, no server)
+
+To show the app without starting the server, build a one-file web preview:
+
+```bash
+cd mobile
+./scripts/build-web-preview.sh
+```
+
+It writes `mobile/web-preview/index.html`. Open it in any browser. The preview uses sample gift ideas (like demo mode), keeps data in that browser, and has falling snow on. Class Secret Santa needs the real server, so in the preview it shows a message instead. Snow can be turned off in Settings.
+
 ## Checks
 
 ```bash

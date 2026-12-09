@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Switch, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useStore } from "../lib/store";
 import { apiBaseUrl, getHealth } from "../lib/api";
@@ -10,7 +10,7 @@ import { Button, Card, ErrorBox, Field, SectionTitle, colors, styles } from "../
 type ServerStatus = { state: "checking" } | { state: "ok"; demo: boolean } | { state: "error"; message: string };
 
 export default function SettingsScreen() {
-  const { data, setTotalBudget, resetAll } = useStore();
+  const { data, setTotalBudget, setSnow, resetAll } = useStore();
   const [budget, setBudget] = useState(data.totalBudgetEur?.toString() ?? "");
   const [error, setError] = useState<string | null>(null);
   const [server, setServer] = useState<ServerStatus>({ state: "checking" });
@@ -51,6 +51,22 @@ export default function SettingsScreen() {
         />
         {error && <ErrorBox message={error} />}
         <Button title="Запази" onPress={save} />
+      </Card>
+
+      <Card>
+        <View style={styles.row}>
+          <View style={{ flex: 1, marginRight: 12 }}>
+            <Text style={styles.title}>❄️ Падащ сняг</Text>
+            <Text style={styles.small}>Сняг на всички екрани.</Text>
+          </View>
+          <Switch
+            value={!data.snowOff}
+            onValueChange={setSnow}
+            trackColor={{ true: colors.green, false: colors.border }}
+            thumbColor="#fff"
+            accessibilityLabel="Падащ сняг"
+          />
+        </View>
       </Card>
 
       <SectionTitle>Връзка със сървъра</SectionTitle>

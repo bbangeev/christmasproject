@@ -14,6 +14,7 @@ type Store = {
   updateGift: (personId: string, giftId: string, changes: Partial<Gift>) => void;
   removeGift: (personId: string, giftId: string) => void;
   setTotalBudget: (value: number | undefined) => void;
+  setSnow: (on: boolean) => void;
   addClass: (membership: Omit<ClassMembership, "joinedAt">) => void;
   removeClass: (groupId: string) => void;
   resetAll: () => void;
@@ -63,6 +64,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       removeGift: (personId, giftId) =>
         mapPerson(personId, (p) => ({ ...p, gifts: p.gifts.filter((g) => g.id !== giftId) })),
       setTotalBudget: (value) => setData((d) => ({ ...d, totalBudgetEur: value })),
+      setSnow: (on) => setData((d) => ({ ...d, snowOff: !on })),
       addClass: (membership) =>
         setData((d) => ({
           ...d,
