@@ -6,11 +6,13 @@ export const colors = {
   redDark: "#8A1820",
   green: "#1F6B45",
   gold: "#D4A017",
-  snow: "#FFFDF8",
+  snow: "#FBF5EC",
+  pine: "#0F4D2E",
+  holly: "#E9F3EC",
   card: "#FFFFFF",
   text: "#2B1B17",
   muted: "#7A6A64",
-  border: "#EADFD8",
+  border: "#EBDCCB",
   warning: "#C2410C",
   warningBg: "#FFF4EC",
   goldBg: "#FFF8E1",
@@ -44,6 +46,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: bg, borderColor: variant === "primary" ? bg : fg, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 },
+        variant === "primary" && { borderBottomColor: colors.gold, borderBottomWidth: 3 },
       ]}
     >
       {loading ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>}
@@ -98,7 +101,12 @@ export function Scale({ left, right, value, onChange }: { left: string; right: s
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <Text style={styles.sectionTitle}>{children}</Text>;
+  return (
+    <Text style={styles.sectionTitle}>
+      <Text style={{ color: colors.gold }}>✦ </Text>
+      {children}
+    </Text>
+  );
 }
 
 /** Big spinner with a message, for the first load of a screen. */
@@ -177,7 +185,19 @@ export const styles = StyleSheet.create({
   notice: { backgroundColor: colors.goldBg, borderColor: colors.gold, borderWidth: 1, borderRadius: 12, padding: 10, marginBottom: 12 },
   screen: { flex: 1, backgroundColor: colors.snow },
   content: { padding: 16, paddingBottom: 48 },
-  card: { backgroundColor: colors.card, borderRadius: 14, padding: 14, marginBottom: 12, borderWidth: 1, borderColor: colors.border },
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: "#5A2A1A",
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
   button: { borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, alignItems: "center", borderWidth: 1.5, marginVertical: 4 },
   buttonText: { fontSize: 16, fontWeight: "600" },
   chip: { borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingVertical: 6, paddingHorizontal: 12, marginRight: 8, marginBottom: 8, backgroundColor: "#fff" },

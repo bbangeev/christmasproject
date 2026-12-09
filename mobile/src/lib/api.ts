@@ -1,5 +1,6 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
+import { IS_PREVIEW, previewRequest } from "./preview";
 import type { ClassMembership, ClassView, Likes, Person, Profile, Suggestion } from "./types";
 
 /**
@@ -28,6 +29,7 @@ export type NearbyStore = {
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (IS_PREVIEW) return (await previewRequest(path, init)) as T;
   let res: Response;
   try {
     res = await fetch(`${apiBaseUrl()}${path}`, init);

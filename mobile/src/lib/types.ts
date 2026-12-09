@@ -98,6 +98,8 @@ export type ClassView = {
 
 export type AppData = {
   totalBudgetEur?: number;
+  /** Falling snow on every screen. Off only when the user turns it off. */
+  snowOff?: boolean;
   people: Person[];
   classes?: ClassMembership[];
 };
