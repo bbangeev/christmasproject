@@ -54,12 +54,12 @@ export function getSuggestions(
   person: Person,
   options: { refine?: string; avoid?: string[] } = {},
 ): Promise<SuggestResponse> {
-  const { name, age, gender, relationship, personality, hobbies, alreadyHas, description, budgetEur } = person;
+  const { name, age, gender, relationship, personality, hobbies, alreadyHas, description, budgetEur, groupSize } = person;
   return request<SuggestResponse>("/api/suggestions", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      person: { name, age, gender, relationship, personality, hobbies, alreadyHas, description, budgetEur },
+      person: { name, age, gender, relationship, personality, hobbies, alreadyHas, description, budgetEur, groupSize },
       refine: options.refine,
       avoid: options.avoid,
       language: "bg",

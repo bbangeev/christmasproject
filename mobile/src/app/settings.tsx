@@ -56,7 +56,7 @@ export default function SettingsScreen() {
       <Card>
         <View style={styles.row}>
           <View style={{ flex: 1, marginRight: 12 }}>
-            <Text style={styles.title}>❄️ Падащ сняг</Text>
+            <Text style={styles.title}>Падащ сняг</Text>
             <Text style={styles.small}>Сняг на всички екрани.</Text>
           </View>
           <Switch

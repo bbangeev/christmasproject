@@ -3,9 +3,10 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import { useStore } from "../lib/store";
 import { christmasCountdown } from "../lib/countdown";
-import { formatEur, isPersonOverBudget, personSpent, summarize } from "../lib/budget";
+import { formatEur, headcount, isPersonOverBudget, personBudget, personSpent, summarize } from "../lib/budget";
 import { Garland, Snowdrift } from "../components/Festive";
-import { Button, Card, EmptyState, Loading, SectionTitle, colors, styles } from "../components/ui";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Button, Card, EmptyState, Icon, Loading, SectionTitle, colors, styles } from "../components/ui";
 
 const giftCount = (n: number) => (n === 0 ? "още няма подаръци" : n === 1 ? "1 подарък" : `${n} подаръка`);
 
@@ -30,13 +31,13 @@ export default function HomeScreen() {
             <Text style={hero.label}>До Бъдни вечер остават</Text>
             <Text style={hero.count}>
               {countdown.isChristmas
-                ? "Весела Коледа! 🎅"
+                ? "Весела Коледа!"
                 : `${countdown.days} дни ${countdown.hours} ч ${countdown.minutes} мин`}
             </Text>
           </View>
-          <Text style={hero.tree} accessibilityElementsHidden>🎄</Text>
+          <MaterialCommunityIcons name="pine-tree" size={64} color="#F6E7B0" style={hero.tree} accessibilityElementsHidden />
         </View>
-        <Text style={hero.wish}>Намерете подарък, който ще стопли сърцето ✨</Text>
+        <Text style={hero.wish}>Намерете подарък, който ще стопли сърцето</Text>
         <Snowdrift />
       </View>
 
@@ -64,7 +65,10 @@ export default function HomeScreen() {
 
       <Pressable onPress={() => router.push("/class")} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
         <Card style={{ borderColor: colors.gold, borderWidth: 2, backgroundColor: colors.goldBg }}>
-          <Text style={styles.title}>🎅 Таен Дядо Коледа в класа</Text>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Icon name="gift-outline" size={20} color={colors.red} style={{ marginRight: 8 }} />
+            <Text style={styles.title}>Таен Дядо Коледа в класа</Text>
+          </View>
           <Text style={styles.small}>
             {data.classes?.length
               ? `Вашите класове: ${data.classes.map((c) => c.name).join(", ")}`
@@ -76,7 +80,7 @@ export default function HomeScreen() {
       <SectionTitle>Хора</SectionTitle>
       {data.people.length === 0 && (
         <EmptyState
-          emoji="🎁"
+          icon="gift-outline"
           title="Още няма никого в списъка"
           text="Добавете първия човек, на когото искате да подарите нещо. Опишете го и ще получите идеи за подаръци."
         />
@@ -95,18 +99,24 @@ export default function HomeScreen() {
               </Text>
               <Text style={[styles.small, isPersonOverBudget(p) && { color: colors.warning }]}>
                 {formatEur(personSpent(p))}
-                {p.budgetEur !== undefined ? ` / ${formatEur(p.budgetEur)}` : ""}
+                {p.budgetEur !== undefined ? ` / ${formatEur(personBudget(p)!)}` : ""}
               </Text>
             </View>
             <Text style={styles.small}>
-              {[p.relationship, p.age !== undefined ? `${p.age} г.` : undefined].filter(Boolean).join(" · ") || "—"}
+              {[
+                headcount(p) > 1 ? `група от ${headcount(p)} души${p.budgetEur !== undefined ? `, по ${formatEur(p.budgetEur)}` : ""}` : undefined,
+                p.relationship,
+                p.age !== undefined ? `${p.age} г.` : undefined,
+              ]
+                .filter(Boolean)
+                .join(" · ") || "—"}
               {"  ·  "}
               {giftCount(p.gifts.length)}
             </Text>
           </Card>
         </Pressable>
       ))}
-      <Button title="+ Добави човек" onPress={() => router.push("/person/new")} />
+      <Button title="Добави човек или група" icon="person-add-outline" onPress={() => router.push("/person/new")} />
     </ScrollView>
   );
 }
@@ -124,6 +134,6 @@ const hero = StyleSheet.create({
   },
   label: { color: "#F6E7B0", fontSize: 15, fontWeight: "600" },
   count: { color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 4 },
-  tree: { fontSize: 56, marginLeft: 8 },
+  tree: { marginLeft: 8 },
   wish: { color: "#E3F1E7", fontSize: 14, marginTop: 8 },
 });

@@ -4,7 +4,7 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useStore } from "../../lib/store";
 import { getSuggestions } from "../../lib/api";
 import { confirm } from "../../lib/confirm";
-import { NEXT_STATUS, formatEur, isPersonOverBudget, personPlanned, personSpent } from "../../lib/budget";
+import { NEXT_STATUS, formatEur, headcount, isPersonOverBudget, personBudget, personPlanned, personSpent } from "../../lib/budget";
 import { REFINE_OPTIONS, STATUS_LABEL } from "../../lib/strings";
 import type { Suggestion } from "../../lib/types";
 import { SuggestionCard } from "../../components/SuggestionCard";
@@ -49,7 +49,7 @@ export default function PersonScreen() {
   if (!person) {
     return (
       <View style={[styles.screen, styles.content]}>
-        <EmptyState emoji="🤷" title="Този човек не е намерен" text="Може да е бил изтрит.">
+        <EmptyState icon="help-circle-outline" title="Този човек не е намерен" text="Може да е бил изтрит.">
           <Button title="Назад" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
         </EmptyState>
       </View>
@@ -80,21 +80,29 @@ export default function PersonScreen() {
       <Card>
         <Text style={styles.body}>
           Похарчени: {formatEur(personSpent(person))}
-          {person.budgetEur !== undefined ? ` от ${formatEur(person.budgetEur)}` : ""}
+          {person.budgetEur !== undefined ? ` от ${formatEur(personBudget(person)!)}` : ""}
         </Text>
+        {headcount(person) > 1 && (
+          <Text style={styles.small}>
+            Група от {headcount(person)} души{person.budgetEur !== undefined ? `, по ${formatEur(person.budgetEur)} на човек` : ""}. Цената на всеки подарък се брои за всички.
+          </Text>
+        )}
         <Text style={styles.small}>Планирани (с идеите): {formatEur(personPlanned(person))}</Text>
         {isPersonOverBudget(person) && <Text style={{ color: colors.warning, fontWeight: "600" }}>Над бюджета!</Text>}
       </Card>
 
       <SectionTitle>Списък с подаръци</SectionTitle>
       {person.gifts.length === 0 && (
-        <EmptyState emoji="📝" title="Списъкът е празен" text="Натиснете „Запази в списъка“ при идея, която ви харесва." />
+        <EmptyState icon="list-outline" title="Списъкът е празен" text="Натиснете „Запази в списъка“ при идея, която ви харесва." />
       )}
       {person.gifts.map((g) => (
         <Card key={g.id}>
           <View style={styles.row}>
             <Text style={[styles.title, { flex: 1 }]}>{g.title}</Text>
-            <Text style={styles.body}>{formatEur(g.priceEur)}</Text>
+            <Text style={styles.body}>
+              {formatEur(g.priceEur)}
+              {headcount(person) > 1 ? ` × ${headcount(person)}` : ""}
+            </Text>
           </View>
           <View style={[styles.row, { marginTop: 8 }]}>
             <Chip
@@ -132,7 +140,7 @@ export default function PersonScreen() {
       {loading && <Thinking />}
       {!person.suggestions && !loading && !error && <Button title="Покажи идеи" onPress={() => loadSuggestions()} />}
       {person.suggestions?.length === 0 && !loading && (
-        <EmptyState emoji="🤔" title="Няма идеи този път" text="Опитайте „Нови идеи“ или добавете повече за човека." />
+        <EmptyState icon="bulb-outline" title="Няма идеи този път" text="Опитайте „Нови идеи“ или добавете повече за човека." />
       )}
       {!loading && person.suggestions?.map((s) => (
         <SuggestionCard key={s.title} suggestion={s} saved={isSaved(s)} onSave={() => save(s)} />

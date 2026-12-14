@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Animated, Platform, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Animated, Platform, StyleSheet, View, type ViewStyle } from "react-native";
 import { colors } from "./ui";
 
 const BULB_COLORS = ["#FFD54A", "#3FB06B", "#4FA3E0", "#FF6B6B", "#F7F1E3"];
@@ -84,11 +84,6 @@ export function Snowdrift() {
   );
 }
 
-/** A small row of Christmas symbols, e.g. under a title. */
-export function Ornaments({ text = "✦ 🎄 ✦ 🎁 ✦ ⛄ ✦" }: { text?: string }) {
-  return <Text style={styles.ornaments}>{text}</Text>;
-}
-
 const styles = StyleSheet.create({
   header: { flex: 1, backgroundColor: colors.red, overflow: "hidden" },
   headerGarland: { position: "absolute", left: 0, right: 0, bottom: 4 },
@@ -107,5 +102,4 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   drift: { position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row", justifyContent: "center", alignItems: "flex-end" },
-  ornaments: { textAlign: "center", color: colors.gold, fontSize: 14, letterSpacing: 2, marginVertical: 4 },
 });

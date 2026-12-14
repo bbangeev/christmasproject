@@ -72,7 +72,7 @@ export default function ClassScreen() {
   if (!membership) {
     return (
       <View style={[styles.screen, styles.content]}>
-        <EmptyState emoji="🤷" title="Този клас не е на този телефон" text="Влезте отново с кода от администратора.">
+        <EmptyState icon="help-circle-outline" title="Този клас не е на този телефон" text="Влезте отново с кода от администратора.">
           <Button title="Влез с код" onPress={() => router.replace("/class/join")} />
         </EmptyState>
       </View>
@@ -162,7 +162,7 @@ export default function ClassScreen() {
               </>
             ) : (
               <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700" }}>
-                {view.revealed ? "🎁 Разкриване!" : "✨ Тегленето е направено"}
+                {view.revealed ? "Разкриване!" : "Тегленето е направено"}
               </Text>
             )}
             <Text style={{ color: "#fff", marginTop: 4 }}>
@@ -176,7 +176,7 @@ export default function ClassScreen() {
               {view.myGiver && (
                 <Card style={{ borderColor: colors.gold, borderWidth: 2 }}>
                   <Text style={styles.small}>Твоят таен Дядо Коледа беше</Text>
-                  <Text style={{ fontSize: 26, fontWeight: "800", color: colors.green }}>🎁 {view.myGiver.name}</Text>
+                  <Text style={{ fontSize: 26, fontWeight: "800", color: colors.green }}>{view.myGiver.name}</Text>
                 </Card>
               )}
               <SectionTitle>Кой на кого подари</SectionTitle>
@@ -195,7 +195,7 @@ export default function ClassScreen() {
               <Card style={{ borderColor: colors.red, borderWidth: 2 }}>
                 <Text style={styles.small}>Ти подаряваш на</Text>
                 <Text style={{ fontSize: 28, fontWeight: "800", color: colors.red, marginBottom: 6 }}>
-                  🎅 {view.myRecipient.name}
+                  {view.myRecipient.name}
                 </Text>
                 <LikesText likes={view.myRecipient.likes} />
                 {!view.revealed && (
@@ -209,7 +209,7 @@ export default function ClassScreen() {
               {ideasLoading && <Thinking />}
               {!ideas && !ideasLoading && !ideasError && <Button title="Покажи идеи за подарък" onPress={() => loadIdeas()} />}
               {ideas?.length === 0 && !ideasLoading && (
-                <EmptyState emoji="🤔" title="Няма идеи в лимита" text="Опитайте „Нови идеи“." />
+                <EmptyState icon="bulb-outline" title="Няма идеи в лимита" text="Опитайте „Нови идеи“." />
               )}
               {!ideasLoading && ideas?.map((s) => (
                 <SuggestionCard key={s.title} suggestion={s} saved={isSaved(s)} onSave={() => save(s)} />
@@ -299,7 +299,8 @@ export default function ClassScreen() {
                     <Text style={[styles.small, { marginBottom: 6 }]}>Нужни са поне {MIN_MEMBERS} участници за теглене.</Text>
                   )}
                   <Button
-                    title="🎲 Изтегли сега"
+                    title="Изтегли сега"
+                    icon="shuffle"
                     disabled={!enoughMembers}
                     loading={busy}
                     onPress={() =>
@@ -314,7 +315,7 @@ export default function ClassScreen() {
                 </>
               )}
               {view.drawn && !view.revealed && (
-                <Button title="🎁 Разкрий кой на кого подарява" loading={busy} onPress={() => run(() => classAction(membership, "reveal"))} />
+                <Button title="Разкрий кой на кого подарява" icon="eye-outline" loading={busy} onPress={() => run(() => classAction(membership, "reveal"))} />
               )}
               {view.drawn && (
                 <Button

@@ -28,6 +28,13 @@
         {
           "locationWhenInUsePermission": "Позволете достъп до местоположението, за да намерим магазини наблизо."
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Позволете достъп до микрофона, за да диктувате описанието.",
+          "speechRecognitionPermission": "Позволете разпознаване на реч, за да превърнем гласа ви в текст."
+        }
       ]
     ],
     "scheme": "christmasgifts"

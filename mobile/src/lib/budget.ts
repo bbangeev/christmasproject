@@ -3,16 +3,28 @@ import type { AppData, Gift, Person } from "./types.ts";
 /** Gifts that cost money: everything except plain ideas. */
 const isCommitted = (g: Gift) => g.status !== "idea";
 
+/** How many people an entry stands for: 1, or the size of a group (e.g. a class). */
+export function headcount(person: Pick<Person, "groupSize">): number {
+  return person.groupSize !== undefined && person.groupSize > 1 ? Math.floor(person.groupSize) : 1;
+}
+
+/** Money spent on this entry. For a group, each gift is bought once per person. */
 export function personSpent(person: Person): number {
-  return round2(person.gifts.filter(isCommitted).reduce((sum, g) => sum + g.priceEur, 0));
+  return round2(person.gifts.filter(isCommitted).reduce((sum, g) => sum + g.priceEur, 0) * headcount(person));
 }
 
 export function personPlanned(person: Person): number {
-  return round2(person.gifts.reduce((sum, g) => sum + g.priceEur, 0));
+  return round2(person.gifts.reduce((sum, g) => sum + g.priceEur, 0) * headcount(person));
+}
+
+/** Total budget for this entry: the per-person budget times the group size. */
+export function personBudget(person: Person): number | undefined {
+  return person.budgetEur === undefined ? undefined : round2(person.budgetEur * headcount(person));
 }
 
 export function isPersonOverBudget(person: Person): boolean {
-  return person.budgetEur !== undefined && personSpent(person) > person.budgetEur;
+  const budget = personBudget(person);
+  return budget !== undefined && personSpent(person) > budget;
 }
 
 export type BudgetSummary = {
@@ -34,7 +46,7 @@ export function summarize(data: AppData): BudgetSummary {
     budget,
     remaining: budget === undefined ? undefined : round2(budget - spent),
     overBudget: budget !== undefined && spent > budget,
-    peopleWithoutGift: data.people.filter((p) => !p.gifts.some(isCommitted)).length,
+    peopleWithoutGift: data.people.filter((p) => !p.gifts.some(isCommitted)).reduce((n, p) => n + headcount(p), 0),
   };
 }
 

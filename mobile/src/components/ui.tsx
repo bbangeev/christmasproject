@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 export const colors = {
   red: "#B3202A",
@@ -18,6 +19,13 @@ export const colors = {
   goldBg: "#FFF8E1",
 };
 
+export type IconName = keyof typeof Ionicons.glyphMap;
+
+/** A simple line icon (Ionicons), used instead of emoji. */
+export function Icon({ name, size = 18, color = colors.text, style }: { name: IconName; size?: number; color?: string; style?: object }) {
+  return <Ionicons name={name} size={size} color={color} style={style} accessibilityElementsHidden importantForAccessibility="no" />;
+}
+
 export function Card({ children, style }: { children: ReactNode; style?: ViewStyle }) {
   return <View style={[styles.card, style]}>{children}</View>;
 }
@@ -28,9 +36,11 @@ export function Button({
   variant = "primary",
   loading,
   disabled,
+  icon,
 }: {
   title: string;
   onPress: () => void;
+  icon?: IconName;
   variant?: "primary" | "secondary" | "danger";
   loading?: boolean;
   disabled?: boolean;
@@ -49,7 +59,14 @@ export function Button({
         variant === "primary" && { borderBottomColor: colors.gold, borderBottomWidth: 3 },
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>}
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : (
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
+          {icon && <Icon name={icon} color={fg} style={{ marginRight: 8 }} />}
+          <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -120,10 +137,10 @@ export function Loading({ message = "Зареждане…" }: { message?: strin
 }
 
 const THINKING_TIPS = [
-  "🎄 Разглеждаме интересите…",
-  "🎁 Търсим идеи, които ще зарадват…",
-  "🦌 Проверяваме дали са в бюджета…",
-  "✨ Още малко, подреждаме идеите…",
+  "Разглеждаме интересите…",
+  "Търсим идеи, които ще зарадват…",
+  "Проверяваме дали са в бюджета…",
+  "Още малко, подреждаме идеите…",
 ];
 
 /** Shown while the AI works. It can take 10–30 seconds, so the text changes to show that something happens. */
@@ -143,10 +160,10 @@ export function Thinking() {
 }
 
 /** A friendly message for a list that has nothing in it yet. */
-export function EmptyState({ emoji, title, text, children }: { emoji: string; title: string; text?: string; children?: ReactNode }) {
+export function EmptyState({ icon, title, text, children }: { icon: IconName; title: string; text?: string; children?: ReactNode }) {
   return (
     <Card style={{ alignItems: "center", paddingVertical: 20 }}>
-      <Text style={{ fontSize: 36 }}>{emoji}</Text>
+      <Icon name={icon} size={36} color={colors.green} />
       <Text style={[styles.title, { marginTop: 6, textAlign: "center" }]}>{title}</Text>
       {text && <Text style={[styles.small, { marginTop: 4, textAlign: "center" }]}>{text}</Text>}
       {children && <View style={{ alignSelf: "stretch", marginTop: 10 }}>{children}</View>}
@@ -158,10 +175,13 @@ export function EmptyState({ emoji, title, text, children }: { emoji: string; ti
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <View style={styles.errorBox} accessibilityRole="alert">
-      <Text style={{ color: colors.warning, fontWeight: "600" }}>⚠️ {message}</Text>
+      <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+        <Icon name="alert-circle-outline" color={colors.warning} style={{ marginRight: 6, marginTop: 1 }} />
+        <Text style={{ color: colors.warning, fontWeight: "600", flex: 1 }}>{message}</Text>
+      </View>
       {onRetry && (
         <Text onPress={onRetry} style={{ color: colors.red, fontWeight: "700", marginTop: 6 }} accessibilityRole="button">
-          Опитай пак ↻
+          Опитай пак
         </Text>
       )}
     </View>
@@ -177,7 +197,7 @@ export function Notice({ children }: { children: ReactNode }) {
   );
 }
 
-export const DEMO_NOTICE = "Демо режим: показваме примерни идеи. Добавете API ключ в server/.env за истински предложения.";
+export const DEMO_NOTICE = "Демо режим (без AI): идеите се избират от готов списък според думите в описанието. За истински AI предложения добавете API ключ в server/.env (виж README).";
 
 export const styles = StyleSheet.create({
   centerBox: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },

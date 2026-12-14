@@ -16,8 +16,11 @@ export const PersonInput = z.object({
     .optional(),
   hobbies: z.string().max(500).optional(),
   alreadyHas: z.string().max(500).optional(),
-  description: z.string().max(2000).optional(),
+  description: z.string().max(4000).optional(),
+  /** Budget for one gift; for a group it is per person. */
   budgetEur: z.number().min(0).max(100000).optional(),
+  /** Set when the entry is a group (e.g. a class) where everyone gets the same kind of gift. */
+  groupSize: z.number().int().min(2).max(500).optional(),
 });
 export type PersonInput = z.infer<typeof PersonInput>;
 

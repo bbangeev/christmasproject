@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { ScrollView, Text } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useStore } from "../../lib/store";
 import type { Personality } from "../../lib/types";
 import { PERSONALITY_SLIDERS } from "../../lib/strings";
 import { parseNumber } from "../../lib/number";
-import { Button, Card, ErrorBox, Field, Scale, SectionTitle, styles } from "../../components/ui";
+import { Button, Card, Chip, ErrorBox, Field, Scale, SectionTitle, styles } from "../../components/ui";
+import { VoiceButton } from "../../components/VoiceButton";
 
-/** Describe a person: a quick questionnaire, free text, or both. */
+/**
+ * Describe a person: a quick questionnaire, free text, or both.
+ * It can also be a group (e.g. a class of 26 with 20 € each) that gets one kind of gift.
+ */
 export default function NewPersonScreen() {
   const { addPerson } = useStore();
   const [name, setName] = useState("");
@@ -18,6 +22,8 @@ export default function NewPersonScreen() {
   const [alreadyHas, setAlreadyHas] = useState("");
   const [description, setDescription] = useState("");
   const [personality, setPersonality] = useState<Personality>({});
+  const [isGroup, setIsGroup] = useState(false);
+  const [groupSize, setGroupSize] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   const save = () => {
@@ -26,12 +32,17 @@ export default function NewPersonScreen() {
     if (age.trim() && (ageNum === undefined || ageNum < 0 || ageNum > 120)) return setError("Възрастта трябва да е число между 0 и 120.");
     const budgetNum = parseNumber(budget);
     if (budget.trim() && (budgetNum === undefined || budgetNum <= 0)) return setError("Бюджетът трябва да е положително число.");
+    const sizeNum = parseNumber(groupSize);
+    if (isGroup && (sizeNum === undefined || !Number.isInteger(sizeNum) || sizeNum < 2 || sizeNum > 500)) {
+      return setError("Въведете колко души има в групата (поне 2).");
+    }
     setError(null);
     const person = addPerson({
       name: name.trim(),
       age: ageNum,
       relationship: relationship.trim() || undefined,
       budgetEur: budgetNum,
+      groupSize: isGroup ? sizeNum : undefined,
       hobbies: hobbies.trim() || undefined,
       alreadyHas: alreadyHas.trim() || undefined,
       description: description.trim() || undefined,
@@ -43,10 +54,34 @@ export default function NewPersonScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Card>
-        <Field label="Име *" value={name} onChangeText={(t) => { setName(t); setError(null); }} placeholder="напр. Татко" />
-        <Field label="Възраст" value={age} onChangeText={setAge} keyboardType="number-pad" placeholder="напр. 62" />
-        <Field label="Кой ви е?" value={relationship} onChangeText={setRelationship} placeholder="баща, приятелка, колега…" />
-        <Field label="Бюджет за този човек (€)" value={budget} onChangeText={setBudget} keyboardType="decimal-pad" placeholder="напр. 50" />
+        <View style={[styles.row, { justifyContent: "flex-start", marginBottom: 12, gap: 8 }]}>
+          <Chip label="Един човек" active={!isGroup} onPress={() => setIsGroup(false)} />
+          <Chip label="Група (напр. клас)" active={isGroup} onPress={() => setIsGroup(true)} />
+        </View>
+        <Field
+          label={isGroup ? "Име на групата *" : "Име *"}
+          value={name}
+          onChangeText={(t) => { setName(t); setError(null); }}
+          placeholder={isGroup ? "напр. 11Б клас" : "напр. Татко"}
+        />
+        {isGroup && (
+          <Field label="Колко души? *" value={groupSize} onChangeText={setGroupSize} keyboardType="number-pad" placeholder="напр. 26" />
+        )}
+        <Field label={isGroup ? "Възраст (горе-долу)" : "Възраст"} value={age} onChangeText={setAge} keyboardType="number-pad" placeholder={isGroup ? "напр. 17" : "напр. 62"} />
+        <Field label="Кой ви е?" value={relationship} onChangeText={setRelationship} placeholder={isGroup ? "моят клас, колегите…" : "баща, приятелка, колега…"} />
+        <Field
+          label={isGroup ? "Бюджет на човек (€)" : "Бюджет за този човек (€)"}
+          value={budget}
+          onChangeText={setBudget}
+          keyboardType="decimal-pad"
+          placeholder="напр. 20"
+        />
+        {isGroup && (
+          <Text style={styles.small}>
+            Всеки в групата получава еднакъв подарък в рамките на този бюджет.
+            {parseNumber(groupSize) && parseNumber(budget) ? ` Общо: до ${Math.round(parseNumber(groupSize)! * parseNumber(budget)! * 100) / 100} €.` : ""}
+          </Text>
+        )}
       </Card>
 
       <SectionTitle>Характер</SectionTitle>
@@ -70,6 +105,7 @@ export default function NewPersonScreen() {
 
       <SectionTitle>Или го опишете със свои думи</SectionTitle>
       <Card>
+        <VoiceButton value={description} onChange={setDescription} />
         <Field
           label="Описание"
           value={description}
