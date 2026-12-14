@@ -4,8 +4,7 @@ import { Link, router } from "expo-router";
 import { useStore } from "../lib/store";
 import { christmasCountdown } from "../lib/countdown";
 import { formatEur, headcount, isPersonOverBudget, personBudget, personSpent, summarize } from "../lib/budget";
-import { Garland, Snowdrift } from "../components/Festive";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Garland, Snowdrift, Tree } from "../components/Festive";
 import { Button, Card, EmptyState, Icon, Loading, SectionTitle, colors, styles } from "../components/ui";
 
 const giftCount = (n: number) => (n === 0 ? "още няма подаръци" : n === 1 ? "1 подарък" : `${n} подаръка`);
@@ -35,7 +34,7 @@ export default function HomeScreen() {
                 : `${countdown.days} дни ${countdown.hours} ч ${countdown.minutes} мин`}
             </Text>
           </View>
-          <MaterialCommunityIcons name="pine-tree" size={64} color="#F6E7B0" style={hero.tree} accessibilityElementsHidden />
+          <Tree size={60} style={hero.tree} />
         </View>
         <Text style={hero.wish}>Намерете подарък, който ще стопли сърцето</Text>
         <Snowdrift />

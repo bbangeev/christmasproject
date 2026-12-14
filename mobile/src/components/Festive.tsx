@@ -84,6 +84,33 @@ export function Snowdrift() {
   );
 }
 
+/** A simple drawn Christmas tree (three triangles and a trunk), used instead of an emoji. */
+export function Tree({ color = "#F6E7B0", size = 60, style }: { color?: string; size?: number; style?: ViewStyle }) {
+  const tier = (w: number, h: number, top: number) => (
+    <View
+      style={{
+        width: 0,
+        height: 0,
+        marginTop: top,
+        borderLeftWidth: w / 2,
+        borderRightWidth: w / 2,
+        borderBottomWidth: h,
+        borderLeftColor: "transparent",
+        borderRightColor: "transparent",
+        borderBottomColor: color,
+      }}
+    />
+  );
+  return (
+    <View style={[{ alignItems: "center", width: size }, style]} accessibilityElementsHidden importantForAccessibility="no">
+      {tier(size * 0.5, size * 0.3, 0)}
+      {tier(size * 0.75, size * 0.32, -size * 0.14)}
+      {tier(size, size * 0.34, -size * 0.14)}
+      <View style={{ width: size * 0.16, height: size * 0.14, backgroundColor: color }} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   header: { flex: 1, backgroundColor: colors.red, overflow: "hidden" },
   headerGarland: { position: "absolute", left: 0, right: 0, bottom: 4 },
