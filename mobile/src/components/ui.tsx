@@ -3,20 +3,31 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type T
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 export const colors = {
-  red: "#B3202A",
-  redDark: "#8A1820",
-  green: "#1F6B45",
-  gold: "#D4A017",
-  snow: "#FBF5EC",
-  pine: "#0F4D2E",
-  holly: "#E9F3EC",
+  /** Embroidery red: buttons, header, the stitched bands. */
+  red: "#B5122B",
+  redDark: "#8E0E22",
+  /** Pine: prices, "done" states, the countdown. */
+  green: "#164B3C",
+  pine: "#164B3C",
+  /** Gold thread: only the centre stitch of the embroidery. */
+  gold: "#B8902A",
+  /** Page background: cold, like frost on a window. */
+  snow: "#EDF0F4",
+  holly: "#E3ECE8",
   card: "#FFFFFF",
-  text: "#2B1B17",
-  muted: "#7A6A64",
-  border: "#EBDCCB",
-  warning: "#C2410C",
-  warningBg: "#FFF4EC",
-  goldBg: "#FFF8E1",
+  /** Ink: text. */
+  text: "#1B2230",
+  muted: "#5D6675",
+  border: "#D7DCE4",
+  warning: "#B4400C",
+  warningBg: "#FDF1EA",
+  goldBg: "#F6F1E4",
+};
+
+/** Commissioner (with Cyrillic) for headings and buttons; body text uses the system font. */
+export const fonts = {
+  heading: "Commissioner_800ExtraBold",
+  strong: "Commissioner_600SemiBold",
 };
 
 export type IconName = keyof typeof Ionicons.glyphMap;
@@ -56,7 +67,6 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: bg, borderColor: variant === "primary" ? bg : fg, opacity: disabled ? 0.5 : pressed ? 0.8 : 1 },
-        variant === "primary" && { borderBottomColor: colors.gold, borderBottomWidth: 3 },
       ]}
     >
       {loading ? (
@@ -119,8 +129,7 @@ export function Scale({ left, right, value, onChange }: { left: string; right: s
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <Text style={styles.sectionTitle}>
-      <Text style={{ color: colors.gold }}>✦ </Text>
+    <Text style={styles.sectionTitle} accessibilityRole="header">
       {children}
     </Text>
   );
@@ -151,7 +160,7 @@ export function Thinking() {
     return () => clearInterval(timer);
   }, []);
   return (
-    <Card style={{ alignItems: "center", backgroundColor: colors.goldBg, borderColor: colors.gold }}>
+    <Card style={{ alignItems: "center" }}>
       <ActivityIndicator size="large" color={colors.red} />
       <Text style={[styles.title, { marginTop: 10, textAlign: "center" }]}>{THINKING_TIPS[step]}</Text>
       <Text style={[styles.small, { marginTop: 4, textAlign: "center" }]}>Обикновено отнема 10–30 секунди.</Text>
@@ -201,36 +210,32 @@ export const DEMO_NOTICE = "Демо режим (без AI): идеите се �
 
 export const styles = StyleSheet.create({
   centerBox: { alignItems: "center", justifyContent: "center", paddingVertical: 48 },
-  errorBox: { backgroundColor: colors.warningBg, borderColor: colors.warning, borderWidth: 1, borderRadius: 12, padding: 12, marginBottom: 12 },
-  notice: { backgroundColor: colors.goldBg, borderColor: colors.gold, borderWidth: 1, borderRadius: 12, padding: 10, marginBottom: 12 },
+  errorBox: { backgroundColor: colors.warningBg, borderLeftColor: colors.warning, borderLeftWidth: 3, borderRadius: 4, padding: 12, marginBottom: 12 },
+  notice: { backgroundColor: colors.goldBg, borderLeftColor: colors.gold, borderLeftWidth: 3, borderRadius: 4, padding: 10, marginBottom: 12 },
   screen: { flex: 1, backgroundColor: colors.snow },
-  content: { padding: 16, paddingBottom: 48 },
+  content: { padding: 18, paddingBottom: 56 },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: 14,
-    marginBottom: 12,
-    borderWidth: 1,
+    borderRadius: 6,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
+    marginBottom: 10,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    shadowColor: "#5A2A1A",
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
   },
-  button: { borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, alignItems: "center", borderWidth: 1.5, marginVertical: 4 },
-  buttonText: { fontSize: 16, fontWeight: "600" },
-  chip: { borderRadius: 999, borderWidth: 1, borderColor: colors.border, paddingVertical: 6, paddingHorizontal: 12, marginRight: 8, marginBottom: 8, backgroundColor: "#fff" },
-  chipText: { color: colors.text, fontSize: 14 },
-  label: { fontSize: 14, fontWeight: "600", color: colors.text, marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10, fontSize: 16, backgroundColor: "#fff", color: colors.text },
+  button: { borderRadius: 6, paddingVertical: 14, paddingHorizontal: 18, alignItems: "center", borderWidth: 1.5, marginVertical: 5 },
+  buttonText: { fontSize: 16, fontFamily: fonts.strong, letterSpacing: 0.2 },
+  chip: { borderRadius: 4, borderWidth: 1, borderColor: colors.border, paddingVertical: 7, paddingHorizontal: 12, marginRight: 8, marginBottom: 8, backgroundColor: "#fff" },
+  chipText: { color: colors.text, fontSize: 14, fontFamily: fonts.strong },
+  label: { fontSize: 14, fontFamily: fonts.strong, color: colors.text, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 4, paddingVertical: 11, paddingHorizontal: 12, fontSize: 16, backgroundColor: "#fff", color: colors.text },
   scaleLabels: { flexDirection: "row", justifyContent: "space-between", marginBottom: 6 },
   scaleRow: { flexDirection: "row", justifyContent: "space-between" },
-  scaleDot: { width: 44, height: 44, borderRadius: 22, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
-  sectionTitle: { fontSize: 18, fontWeight: "700", color: colors.text, marginTop: 8, marginBottom: 8 },
-  title: { fontSize: 17, fontWeight: "700", color: colors.text },
-  body: { fontSize: 15, color: colors.text, lineHeight: 21 },
-  small: { fontSize: 13, color: colors.muted },
+  scaleDot: { width: 44, height: 44, borderRadius: 4, borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
+  sectionTitle: { fontSize: 21, fontFamily: fonts.heading, color: colors.text, marginTop: 22, marginBottom: 10, letterSpacing: -0.3 },
+  title: { fontSize: 17, fontFamily: fonts.heading, color: colors.text, letterSpacing: -0.2 },
+  body: { fontSize: 15, color: colors.text, lineHeight: 22 },
+  small: { fontSize: 13, color: colors.muted, lineHeight: 18 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   wrap: { flexDirection: "row", flexWrap: "wrap" },
 });

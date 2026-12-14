@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { summarize, personSpent, personBudget, isPersonOverBudget, formatEur } from "./budget.ts";
 import { demoIdeas } from "./demoIdeas.ts";
 import { christmasCountdown } from "./countdown.ts";
-import { onlineShopLinks, onlineMayArriveLate } from "./shops.ts";
+import { onlineShopLinks, onlineMayArriveLate, priceCompareLink } from "./shops.ts";
 import type { Person } from "./types.ts";
 
 const person = (overrides: Partial<Person> = {}): Person => ({
@@ -52,9 +52,15 @@ test("countdown is zero on Christmas Eve evening", () => {
   assert.equal(christmasCountdown(new Date(2026, 11, 24, 20, 0)).isChristmas, true);
 });
 
-test("shop links encode the search", () => {
-  const links = onlineShopLinks("настолна игра");
-  assert.ok(links[0].url.startsWith("https://www.emag.bg/search/%D0"));
+test("shop links encode the search and fit the kind of gift", () => {
+  const general = onlineShopLinks("настолна игра");
+  assert.ok(general[0].url.startsWith("https://www.emag.bg/search/%D0"));
+  const books = onlineShopLinks("Clean Code", "books").map((l) => l.name);
+  assert.deepEqual(books, ["Сиела", "Хеликон", "Ozone"]);
+  assert.ok(onlineShopLinks("клавиатура", "computer")[1].url.startsWith("https://www.technopolis.bg/bg/search/?query="));
+  // Supplements go to a supplement shop first.
+  assert.equal(onlineShopLinks("суроватъчен протеин", "sports")[0].name, "GymBeam");
+  assert.ok(priceCompareLink("протеин").url.startsWith("https://www.pazaruvaj.com/CategorySearch.php?st=%D0"));
 });
 
 test("late delivery warning only close to Christmas", () => {

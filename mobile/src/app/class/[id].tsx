@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Share, Text, View } from "react-native";
 import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useStore } from "../../lib/store";
 import { classAction, getClass, getClassSuggestions, removeClassMember, updateClass } from "../../lib/api";
@@ -9,7 +9,7 @@ import { REFINE_OPTIONS } from "../../lib/strings";
 import type { ClassView, Likes, Suggestion } from "../../lib/types";
 import { SuggestionCard } from "../../components/SuggestionCard";
 import { parseNumber } from "../../lib/number";
-import { Button, Card, Chip, DEMO_NOTICE, EmptyState, ErrorBox, Field, Loading, Notice, SectionTitle, Thinking, colors, styles } from "../../components/ui";
+import { Button, Card, Chip, DEMO_NOTICE, EmptyState, ErrorBox, Field, Loading, Notice, SectionTitle, Thinking, colors, fonts, styles, Icon } from "../../components/ui";
 
 const MIN_MEMBERS = 3;
 
@@ -155,13 +155,36 @@ export default function ClassScreen() {
           <Card style={{ backgroundColor: colors.green, borderColor: colors.green }}>
             {!view.drawn ? (
               <>
-                <Text style={{ color: "#fff" }}>Код за влизане</Text>
-                <Text selectable style={{ color: "#fff", fontSize: 36, fontWeight: "800", letterSpacing: 4 }}>
+                <Text style={{ color: "#fff" }}>Код за влизане. Дайте го на всеки от класа.</Text>
+                <Text selectable style={{ color: "#fff", fontSize: 40, fontFamily: fonts.heading, letterSpacing: 6 }}>
                   {view.code}
                 </Text>
+                <Pressable
+                  onPress={() =>
+                    Share.share({
+                      message: `Влез в „${view.name}“ (Таен Дядо Коледа) в приложението „Коледни подаръци“: Таен Дядо Коледа → Влез с код → ${view.code}. Лимит: до ${formatEur(view.priceLimitEur)}.`,
+                    }).catch(() => {})
+                  }
+                  accessibilityRole="button"
+                  style={({ pressed }) => ({
+                    flexDirection: "row",
+                    alignItems: "center",
+                    alignSelf: "flex-start",
+                    marginTop: 8,
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: 4,
+                    borderWidth: 1,
+                    borderColor: "rgba(255,255,255,0.7)",
+                    opacity: pressed ? 0.7 : 1,
+                  })}
+                >
+                  <Icon name="share-social-outline" color="#fff" style={{ marginRight: 6 }} />
+                  <Text style={{ color: "#fff", fontFamily: fonts.strong }}>Сподели кода</Text>
+                </Pressable>
               </>
             ) : (
-              <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700" }}>
+              <Text style={{ color: "#fff", fontSize: 22, fontFamily: fonts.heading }}>
                 {view.revealed ? "Разкриване!" : "Тегленето е направено"}
               </Text>
             )}

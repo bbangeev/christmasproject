@@ -5,7 +5,7 @@ import { useStore } from "../../lib/store";
 import type { Personality } from "../../lib/types";
 import { PERSONALITY_SLIDERS } from "../../lib/strings";
 import { parseNumber } from "../../lib/number";
-import { Button, Card, Chip, ErrorBox, Field, Scale, SectionTitle, styles } from "../../components/ui";
+import { Button, Card, Chip, ErrorBox, Field, Scale, SectionTitle, colors, fonts, styles } from "../../components/ui";
 import { VoiceButton } from "../../components/VoiceButton";
 
 /**
@@ -76,6 +76,15 @@ export default function NewPersonScreen() {
           keyboardType="decimal-pad"
           placeholder="напр. 20"
         />
+        {isGroup && (
+          <Text style={[styles.small, { marginBottom: 8 }]}>
+            Искате всеки ученик да тегли име и да подарява тайно?{" "}
+            <Text style={{ color: colors.red, fontFamily: fonts.strong }} onPress={() => router.push("/class/new")}>
+              Създайте клас за Таен Дядо Коледа
+            </Text>{" "}
+            и дайте кода на класа.
+          </Text>
+        )}
         {isGroup && (
           <Text style={styles.small}>
             Всеки в групата получава еднакъв подарък в рамките на този бюджет.
