@@ -1,58 +1,31 @@
 import type { SuggestRequest, SuggestResult } from "./schema.js";
+import { STORE_TYPES } from "./schema.js";
+import { demoIdeas } from "./demoIdeas.js";
+
+type StoreType = (typeof STORE_TYPES)[number];
+const isStoreType = (s: string): s is StoreType => (STORE_TYPES as readonly string[]).includes(s);
 
 /**
- * Sample answer used when no API key is set, so the app can be built and
- * shown without spending money. The ideas do not depend on the person.
+ * Answer used when no API key is set, so the app can be built and shown
+ * without spending money. The ideas are picked from a small catalogue by
+ * matching the interests the gift giver wrote (see demoIdeas.ts).
  */
 export function mockSuggestions(req: SuggestRequest): SuggestResult {
   const bg = req.language !== "en";
-  const budget = req.person.budgetEur ?? 50;
-  const price = (fraction: number) => Math.max(5, Math.round(budget * fraction));
+  const { ideas, interests } = demoIdeas(req.person, bg ? "bg" : "en", req.avoid);
+  const hobbies = req.person.hobbies ? req.person.hobbies.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : [];
 
   return {
     profile: {
       summary: bg
-        ? `Демо профил за ${req.person.name}. Добавете API ключ в server/.env за истински предложения.`
-        : `Demo profile for ${req.person.name}. Add an API key in server/.env for real suggestions.`,
+        ? `Демо профил за ${req.person.name}: идеите са подбрани от готов списък според думите в описанието. Добавете API ключ в server/.env за истински AI предложения.`
+        : `Demo profile for ${req.person.name}: ideas are picked from a fixed list by the words in the description. Add an API key in server/.env for real AI suggestions.`,
       ageGroup: req.person.age !== undefined ? String(req.person.age) : bg ? "неизвестна" : "unknown",
-      traits: bg ? ["любознателен", "общителен"] : ["curious", "sociable"],
-      interests: req.person.hobbies ? req.person.hobbies.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : [],
+      traits: [],
+      interests: [...new Set([...interests, ...hobbies])],
       dislikes: [],
-      giftStyle: bg ? "практични подаръци с лично отношение" : "practical gifts with a personal touch",
+      giftStyle: bg ? "практични подаръци по интересите" : "practical gifts that match their interests",
     },
-    suggestions: [
-      {
-        title: bg ? "Настолна игра за компания" : "Party board game",
-        reason: bg ? "Подходяща за празничните вечери с приятели." : "Great for holiday evenings with friends.",
-        estimatedPriceEur: price(0.6),
-        category: "fun",
-        storeType: "games",
-        searchQuery: bg ? "настолна игра" : "board game",
-      },
-      {
-        title: bg ? "Книга по интересите му" : "A book about their hobby",
-        reason: bg ? "Лесно се избира според хобито." : "Easy to match to their hobby.",
-        estimatedPriceEur: price(0.4),
-        category: "personal",
-        storeType: "books",
-        searchQuery: bg ? "книга подарък" : "gift book",
-      },
-      {
-        title: bg ? "Ваучер за преживяване" : "Experience voucher",
-        reason: bg ? "Спомен вместо поредна вещ." : "A memory instead of another object.",
-        estimatedPriceEur: price(0.9),
-        category: "experience",
-        storeType: "gift",
-        searchQuery: bg ? "ваучер за преживяване" : "experience voucher",
-      },
-      {
-        title: bg ? "Термочаша с име" : "Personalised travel mug",
-        reason: bg ? "Практичен подарък с лично послание." : "Practical, with a personal message.",
-        estimatedPriceEur: price(0.3),
-        category: "practical",
-        storeType: "houseware",
-        searchQuery: bg ? "термочаша с надпис" : "personalised travel mug",
-      },
-    ],
+    suggestions: ideas.map((i) => ({ ...i, storeType: isStoreType(i.storeType) ? i.storeType : "gift" })),
   };
 }

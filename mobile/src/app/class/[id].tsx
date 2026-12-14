@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Share, Text, View } from "react-native";
 import { Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useStore } from "../../lib/store";
 import { classAction, getClass, getClassSuggestions, removeClassMember, updateClass } from "../../lib/api";
@@ -9,7 +9,7 @@ import { REFINE_OPTIONS } from "../../lib/strings";
 import type { ClassView, Likes, Suggestion } from "../../lib/types";
 import { SuggestionCard } from "../../components/SuggestionCard";
 import { parseNumber } from "../../lib/number";
-import { Button, Card, Chip, DEMO_NOTICE, EmptyState, ErrorBox, Field, Loading, Notice, SectionTitle, Thinking, colors, styles } from "../../components/ui";
+import { Button, Card, Chip, DEMO_NOTICE, EmptyState, ErrorBox, Field, Loading, Notice, SectionTitle, Thinking, colors, fonts, styles, Icon } from "../../components/ui";
 
 const MIN_MEMBERS = 3;
 
@@ -72,7 +72,7 @@ export default function ClassScreen() {
   if (!membership) {
     return (
       <View style={[styles.screen, styles.content]}>
-        <EmptyState emoji="🤷" title="Този клас не е на този телефон" text="Влезте отново с кода от администратора.">
+        <EmptyState icon="help-circle-outline" title="Този клас не е на този телефон" text="Влезте отново с кода от администратора.">
           <Button title="Влез с код" onPress={() => router.replace("/class/join")} />
         </EmptyState>
       </View>
@@ -155,14 +155,37 @@ export default function ClassScreen() {
           <Card style={{ backgroundColor: colors.green, borderColor: colors.green }}>
             {!view.drawn ? (
               <>
-                <Text style={{ color: "#fff" }}>Код за влизане</Text>
-                <Text selectable style={{ color: "#fff", fontSize: 36, fontWeight: "800", letterSpacing: 4 }}>
+                <Text style={{ color: "#fff" }}>Код за влизане. Дайте го на всеки от класа.</Text>
+                <Text selectable style={{ color: "#fff", fontSize: 40, fontFamily: fonts.heading, letterSpacing: 6 }}>
                   {view.code}
                 </Text>
+                <Pressable
+                  onPress={() =>
+                    Share.share({
+                      message: `Влез в „${view.name}“ (Таен Дядо Коледа) в приложението „Коледни подаръци“: Таен Дядо Коледа → Влез с код → ${view.code}. Лимит: до ${formatEur(view.priceLimitEur)}.`,
+                    }).catch(() => {})
+                  }
+                  accessibilityRole="button"
+                  style={({ pressed }) => ({
+                    flexDirection: "row",
+                    alignItems: "center",
+                    alignSelf: "flex-start",
+                    marginTop: 8,
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                    borderRadius: 4,
+                    borderWidth: 1,
+                    borderColor: "rgba(255,255,255,0.7)",
+                    opacity: pressed ? 0.7 : 1,
+                  })}
+                >
+                  <Icon name="share-social-outline" color="#fff" style={{ marginRight: 6 }} />
+                  <Text style={{ color: "#fff", fontFamily: fonts.strong }}>Сподели кода</Text>
+                </Pressable>
               </>
             ) : (
-              <Text style={{ color: "#fff", fontSize: 20, fontWeight: "700" }}>
-                {view.revealed ? "🎁 Разкриване!" : "✨ Тегленето е направено"}
+              <Text style={{ color: "#fff", fontSize: 22, fontFamily: fonts.heading }}>
+                {view.revealed ? "Разкриване!" : "Тегленето е направено"}
               </Text>
             )}
             <Text style={{ color: "#fff", marginTop: 4 }}>
@@ -176,7 +199,7 @@ export default function ClassScreen() {
               {view.myGiver && (
                 <Card style={{ borderColor: colors.gold, borderWidth: 2 }}>
                   <Text style={styles.small}>Твоят таен Дядо Коледа беше</Text>
-                  <Text style={{ fontSize: 26, fontWeight: "800", color: colors.green }}>🎁 {view.myGiver.name}</Text>
+                  <Text style={{ fontSize: 26, fontWeight: "800", color: colors.green }}>{view.myGiver.name}</Text>
                 </Card>
               )}
               <SectionTitle>Кой на кого подари</SectionTitle>
@@ -195,7 +218,7 @@ export default function ClassScreen() {
               <Card style={{ borderColor: colors.red, borderWidth: 2 }}>
                 <Text style={styles.small}>Ти подаряваш на</Text>
                 <Text style={{ fontSize: 28, fontWeight: "800", color: colors.red, marginBottom: 6 }}>
-                  🎅 {view.myRecipient.name}
+                  {view.myRecipient.name}
                 </Text>
                 <LikesText likes={view.myRecipient.likes} />
                 {!view.revealed && (
@@ -209,7 +232,7 @@ export default function ClassScreen() {
               {ideasLoading && <Thinking />}
               {!ideas && !ideasLoading && !ideasError && <Button title="Покажи идеи за подарък" onPress={() => loadIdeas()} />}
               {ideas?.length === 0 && !ideasLoading && (
-                <EmptyState emoji="🤔" title="Няма идеи в лимита" text="Опитайте „Нови идеи“." />
+                <EmptyState icon="bulb-outline" title="Няма идеи в лимита" text="Опитайте „Нови идеи“." />
               )}
               {!ideasLoading && ideas?.map((s) => (
                 <SuggestionCard key={s.title} suggestion={s} saved={isSaved(s)} onSave={() => save(s)} />
@@ -299,7 +322,8 @@ export default function ClassScreen() {
                     <Text style={[styles.small, { marginBottom: 6 }]}>Нужни са поне {MIN_MEMBERS} участници за теглене.</Text>
                   )}
                   <Button
-                    title="🎲 Изтегли сега"
+                    title="Изтегли сега"
+                    icon="shuffle"
                     disabled={!enoughMembers}
                     loading={busy}
                     onPress={() =>
@@ -314,7 +338,7 @@ export default function ClassScreen() {
                 </>
               )}
               {view.drawn && !view.revealed && (
-                <Button title="🎁 Разкрий кой на кого подарява" loading={busy} onPress={() => run(() => classAction(membership, "reveal"))} />
+                <Button title="Разкрий кой на кого подарява" icon="eye-outline" loading={busy} onPress={() => run(() => classAction(membership, "reveal"))} />
               )}
               {view.drawn && (
                 <Button

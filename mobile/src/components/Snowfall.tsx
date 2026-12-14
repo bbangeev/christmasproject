@@ -3,7 +3,8 @@ import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, useWin
 
 type Flake = { x: number; size: number; duration: number; delay: number; drift: number; opacity: number; glyph: string };
 
-const GLYPHS = ["❄", "❅", "•", "❆", "•"];
+// U+FE0E asks for the plain text glyph, so phones do not draw colour emoji.
+const GLYPHS = ["❄\uFE0E", "❅\uFE0E", "•", "❆\uFE0E", "•"];
 
 /** Same random look on every render, so flakes don't jump when the screen re-renders. */
 function seeded(seed: number) {

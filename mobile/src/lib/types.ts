@@ -50,7 +50,13 @@ export type Person = {
   alreadyHas?: string;
   /** Free-text description in the user's own words. */
   description?: string;
+  /** Budget for one gift. For a group it is per person. */
   budgetEur?: number;
+  /**
+   * Set when this entry is a group of people who all get the same kind of
+   * gift, e.g. a class of 26 with 20 € each. Gift prices are per person.
+   */
+  groupSize?: number;
   profile?: Profile;
   /** Last ideas from the AI, kept so they survive closing the app. */
   suggestions?: Suggestion[];

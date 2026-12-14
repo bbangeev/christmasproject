@@ -44,7 +44,7 @@ export default function LikesScreen() {
   if (!membership?.memberToken) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-        <EmptyState emoji="📮" title="Само участниците попълват картичка" text="Вие организирате класа, без да участвате в тегленето.">
+        <EmptyState icon="mail-outline" title="Само участниците попълват картичка" text="Вие организирате класа, без да участвате в тегленето.">
           <Button title="Назад" onPress={() => router.back()} />
         </EmptyState>
       </ScrollView>

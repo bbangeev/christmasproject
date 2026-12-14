@@ -10,23 +10,29 @@ export class RefusedError extends Error {}
 const SYSTEM_PROMPT = `You help people choose Christmas gifts for someone they know.
 
 You get a description of one person: a questionnaire, free text written by the gift giver, or both.
+The free text is the most important part: the gift giver knows this person, so every interest, habit and gift hint they wrote must shape the ideas.
+
 First build a short profile of that person: age group, personality traits, interests, dislikes and the kind of gift that suits them.
+List in "interests" every interest the gift giver mentioned, in their words.
 Then suggest 6 to 8 gift ideas that fit the profile.
 
 Guidelines:
-- Each idea must be concrete enough to buy (e.g. "Waterproof fishing tackle box", not "something for fishing").
-- Give a one-sentence reason that links the idea to something specific about the person.
+- Ground every idea in something the gift giver actually wrote. Do not fall back on generic gifts (board games, mugs, candles, vouchers) unless the text gives a reason for them.
+- Cover each interest the gift giver mentioned with at least one idea before adding a second idea for any interest.
+- If the gift giver names or hints at a gift ("maybe a supplement", "he needs new headphones"), include that idea or a concrete version of it among the first ideas.
+- Each idea must be concrete enough to buy (e.g. "Whey protein, 1 kg", "Mechanical keyboard", not "something for sport").
+- The reason must name the specific detail from the description that the idea comes from.
 - Stay within the budget if one is given; mix price levels below it.
-- Mix categories: at least one experience and one personal idea when it fits.
 - Avoid things the person already has or dislikes.
 - estimatedPriceEur is a realistic price in euro in Bulgaria.
 - storeType is the kind of physical shop where it is usually sold.
 - searchQuery is a short product search phrase for online shops, in the answer language.
-- Only work from what the gift giver wrote; do not guess sensitive details such as health, religion or politics.`;
+- Only work from what the gift giver wrote; do not guess sensitive details such as health, religion or politics. Products the gift giver asked for, such as sports supplements, are fine.`;
 
 function describePerson(req: SuggestRequest): string {
   const p = req.person;
   const lines: string[] = [`Name: ${p.name}`];
+  if (p.description) lines.push(`In the gift giver's own words (most important):\n${p.description}`);
   if (p.age !== undefined) lines.push(`Age: ${p.age}`);
   if (p.gender) lines.push(`Gender: ${p.gender}`);
   if (p.relationship) lines.push(`Relationship to the gift giver: ${p.relationship}`);
@@ -38,8 +44,13 @@ function describePerson(req: SuggestRequest): string {
   }
   if (p.hobbies) lines.push(`Hobbies and interests: ${p.hobbies}`);
   if (p.alreadyHas) lines.push(`Already has / does not want: ${p.alreadyHas}`);
-  if (p.budgetEur !== undefined) lines.push(`Budget: up to ${p.budgetEur} EUR`);
-  if (p.description) lines.push(`In the gift giver's own words:\n${p.description}`);
+  if (p.groupSize) {
+    lines.push(
+      `This is a group of ${p.groupSize} people (for example a school class), not one person. ` +
+        `Everyone in it gets the same gift, so suggest ideas that suit the whole group, are easy to buy ${p.groupSize} of, and keep the price per person.`,
+    );
+  }
+  if (p.budgetEur !== undefined) lines.push(`Budget: up to ${p.budgetEur} EUR${p.groupSize ? " per person" : ""}`);
 
   let text = `<person>\n${lines.join("\n")}\n</person>`;
   if (req.avoid?.length) {

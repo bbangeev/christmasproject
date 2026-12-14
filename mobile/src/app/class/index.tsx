@@ -23,7 +23,7 @@ export default function ClassesScreen() {
 
       <SectionTitle>Моите класове</SectionTitle>
       {classes.length === 0 && (
-        <EmptyState emoji="🎅" title="Още не сте в клас" text="Влезте с кода от администратора или създайте нов клас." />
+        <EmptyState icon="people-outline" title="Още не сте в клас" text="Влезте с кода от администратора или създайте нов клас." />
       )}
       {classes.map((c) => (
         <Pressable

@@ -7,8 +7,10 @@ def inline_js(m):
     def asset(a):
         p = dist + a.group(1)
         if not os.path.exists(p): return a.group(0)
-        return '"data:image/png;base64,' + base64.b64encode(open(p,'rb').read()).decode() + '"'
-    js = re.sub(r'"(/assets/[^"]+\.png)"', asset, js)
+        mime = "font/ttf" if p.endswith(".ttf") else "image/png"
+        return '"data:' + mime + ';base64,' + base64.b64encode(open(p,'rb').read()).decode() + '"'
+    # Images and icon fonts (Ionicons) go inside the page too.
+    js = re.sub(r'"(/assets/[^"]+\.(?:png|ttf))"', asset, js)
     js = js.replace("</script", "<\\/script")
     return "<script>" + js + "</script>"
 # Start at "/" so the router opens the home screen whatever URL the page is served from.

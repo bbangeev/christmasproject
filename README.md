@@ -1,4 +1,4 @@
-# 🎄 Коледни подаръци (Christmas gift helper)
+# Коледни подаръци (Christmas gift helper)
 
 A school project, due **18 December 2026**. A mobile app that helps you choose Christmas gifts:
 
@@ -30,7 +30,8 @@ christmasproject/
         ├── classRoutes.ts HTTP routes for the class draw: /api/groups/...
         ├── ai.ts         Calls Claude and returns the profile + ideas as structured JSON
         ├── stores.ts     Finds nearby shops with OpenStreetMap (free, no key)
-        ├── mock.ts       Sample ideas used when no API key is set (demo mode)
+        ├── mock.ts       Ideas used when no API key is set (demo mode)
+        ├── demoIdeas.ts  Gift list for demo mode, picked by words in the description (copied to mobile/src/lib)
         └── schema.ts     Shapes of the request and the AI answer
 ```
 
@@ -115,7 +116,7 @@ copy .env.example .env
 ANTHROPIC_API_KEY=sk-ant-api03-...
 ```
 
-Without a key the app still works in **demo mode**: everything works, but gift ideas are always the same sample list. That's enough to show the app. To get a key: sign up at [platform.claude.com](https://platform.claude.com), add a few euros of credit under Billing, then create a key under **API keys**. One request costs a few cents. Never put the key on GitHub or send it in a chat; `.env` is already ignored by Git.
+Without a key the app still works in **demo mode**: everything works, but gift ideas are not made by the AI. They are picked from a fixed list (`server/src/demoIdeas.ts`) by looking for words such as "програмиране", "спорт" or "добавка" in the description. Only the real AI reads the whole description, so for the demo add a key if you can. That's enough to show the app. To get a key: sign up at [platform.claude.com](https://platform.claude.com), add a few euros of credit under Billing, then create a key under **API keys**. One request costs a few cents. Never put the key on GitHub or send it in a chat; `.env` is already ignored by Git.
 
 Start the server:
 
@@ -159,7 +160,7 @@ After a moment you see a big QR code and a menu. **Leave this terminal open too.
 
 ### Step 5. Check that the app sees the server
 
-In the app, open **Бюджет → Промени** (settings). Under **Връзка със сървъра** it should say **✓ Свързано**. It also says whether you are in demo mode.
+In the app, open **Бюджет → Промени** (settings). Under **Връзка със сървъра** it should say **Свързано**. It also says whether you are in demo mode.
 
 If it shows an error instead, see "If something goes wrong" below. The most common fix is to tell the app the server address by hand:
 
@@ -229,12 +230,14 @@ cd mobile && npm run typecheck && npm test
 - [x] "New person" form: name, age, relationship, budget, 3 personality scales, hobbies, what they already have, free-text description
 - [x] AI profile + gift ideas through the server (with demo mode when there is no key)
 - [x] "Refine" buttons: cheaper, more personal, experiences, surprise me, new ideas
-- [x] Online shop search links (eMAG, Amazon.de, Google Shopping) for each idea
+- [x] Online shop links for each idea (trusted Bulgarian shops by kind of gift, see `mobile/src/lib/shops.ts`)
 - [x] Nearby stores from OpenStreetMap using the phone's location, with directions
 - [x] Gift list per person with statuses, total and per-person budgets, over-budget warnings
 - [x] Data saved on the phone
 - [x] Unit tests for budget maths, countdown, shop links and store distance
 - [x] Class Secret Santa (7 December): class groups with a join code and price limit, random draw, "what I like" cards, gift ideas within the limit, reveal screen, tests for the draw
+- [x] Voice, groups and better ideas (14 December): a "Диктувай" button for the description (Bulgarian speech-to-text; in the browser and in a native build, while in Expo Go the keyboard's microphone key does the same), "group" entries such as a class of 26 with 20 € each (gift prices count once per person), emoji replaced by line icons, a stricter AI prompt that ties every idea to the description, and demo mode that picks ideas from the description's interests
+- [x] Bulgarian shops and new look (14 December): per idea, 2–3 trusted Bulgarian shops picked by the kind of gift (eMAG, Технополис, Ardes, Ozone, Сиела, Хеликон, Hippoland, Decathlon, Sport Depot, GymBeam, Notino, Fashion Days, IKEA) plus a Pazaruvaj.com price comparison link (prices in many shops, e-mail alert when the price drops); a quieter design with the Commissioner typeface and a Bulgarian embroidery (шевица) band; "Сподели кода" button and direct "Създай клас / Влез с код" buttons on the home screen
 - [x] Polish (8 December): loading spinners and a "the AI is thinking" card, friendly empty states, error boxes with "try again", delete confirmations that also work in the browser, form checks, a server connection check in settings, Bulgarian server error messages, and a step-by-step setup guide
 
 ## Future tasks

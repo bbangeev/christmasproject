@@ -1,3 +1,5 @@
+import { demoIdeas } from "./demoIdeas";
+
 /**
  * Online preview mode (EXPO_PUBLIC_PREVIEW=1): the web build that is shared as a
  * link has no local server, so the gift ideas come from these sample answers
@@ -6,28 +8,26 @@
  */
 export const IS_PREVIEW = process.env.EXPO_PUBLIC_PREVIEW === "1";
 
-type Body = { person?: { name?: string; age?: number; hobbies?: string; budgetEur?: number } };
+type Body = {
+  person?: { name?: string; age?: number; hobbies?: string; description?: string; budgetEur?: number };
+  avoid?: string[];
+};
 
 function sampleSuggestions(body: Body) {
   const person = body.person ?? {};
-  const budget = person.budgetEur ?? 50;
-  const price = (fraction: number) => Math.max(5, Math.round(budget * fraction));
+  const { ideas, interests } = demoIdeas(person, "bg", body.avoid);
+  const hobbies = person.hobbies ? person.hobbies.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : [];
   return {
     demo: true,
     profile: {
-      summary: `Примерен профил за ${person.name ?? "този човек"}. В онлайн прегледа идеите са примерни; със сървъра и API ключ са истински.`,
+      summary: `Примерен профил за ${person.name ?? "този човек"}. В онлайн прегледа идеите се избират от готов списък по думите в описанието; със сървъра и API ключ са истински AI идеи.`,
       ageGroup: person.age !== undefined ? String(person.age) : "неизвестна",
-      traits: ["любознателен", "общителен"],
-      interests: person.hobbies ? person.hobbies.split(/[,;]/).map((s) => s.trim()).filter(Boolean) : [],
+      traits: [],
+      interests: [...new Set([...interests, ...hobbies])],
       dislikes: [],
-      giftStyle: "практични подаръци с лично отношение",
+      giftStyle: "практични подаръци по интересите",
     },
-    suggestions: [
-      { title: "Настолна игра за компания", reason: "Подходяща за празничните вечери с приятели.", estimatedPriceEur: price(0.6), category: "fun", storeType: "games", searchQuery: "настолна игра" },
-      { title: "Книга по интересите му", reason: "Лесно се избира според хобито.", estimatedPriceEur: price(0.4), category: "personal", storeType: "books", searchQuery: "книга подарък" },
-      { title: "Ваучер за преживяване", reason: "Спомен вместо поредна вещ.", estimatedPriceEur: price(0.9), category: "experience", storeType: "gift", searchQuery: "ваучер за преживяване" },
-      { title: "Термочаша с име", reason: "Практичен подарък с лично послание.", estimatedPriceEur: price(0.3), category: "practical", storeType: "houseware", searchQuery: "термочаша с надпис" },
-    ],
+    suggestions: ideas,
   };
 }
 

@@ -3,9 +3,9 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Link, router } from "expo-router";
 import { useStore } from "../lib/store";
 import { christmasCountdown } from "../lib/countdown";
-import { formatEur, isPersonOverBudget, personSpent, summarize } from "../lib/budget";
-import { Garland, Snowdrift } from "../components/Festive";
-import { Button, Card, EmptyState, Loading, SectionTitle, colors, styles } from "../components/ui";
+import { formatEur, headcount, isPersonOverBudget, personBudget, personSpent, summarize } from "../lib/budget";
+import { Embroidery } from "../components/Festive";
+import { Button, Card, Chip, EmptyState, Icon, Loading, SectionTitle, colors, fonts, styles } from "../components/ui";
 
 const giftCount = (n: number) => (n === 0 ? "още няма подаръци" : n === 1 ? "1 подарък" : `${n} подаръка`);
 
@@ -24,20 +24,24 @@ export default function HomeScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={hero.box}>
-        <Garland count={12} style={{ marginHorizontal: -8, marginTop: -6, marginBottom: 6 }} />
-        <View style={styles.row}>
-          <View style={{ flex: 1 }}>
-            <Text style={hero.label}>До Бъдни вечер остават</Text>
-            <Text style={hero.count}>
-              {countdown.isChristmas
-                ? "Весела Коледа! 🎅"
-                : `${countdown.days} дни ${countdown.hours} ч ${countdown.minutes} мин`}
-            </Text>
-          </View>
-          <Text style={hero.tree} accessibilityElementsHidden>🎄</Text>
+        <Embroidery count={8} size={3} accent={colors.gold} />
+        <View style={hero.inner}>
+          <Text style={hero.label}>{countdown.isChristmas ? "Днес е Бъдни вечер" : "До Бъдни вечер остават"}</Text>
+          {countdown.isChristmas ? (
+            <Text style={hero.merry}>Весела Коледа!</Text>
+          ) : (
+            <View style={hero.countRow}>
+              <Text style={hero.days}>{countdown.days}</Text>
+              <View style={{ marginLeft: 10, paddingBottom: 12 }}>
+                <Text style={hero.unit}>{countdown.days === 1 ? "ден" : "дни"}</Text>
+                <Text style={hero.rest}>
+                  {countdown.hours} ч {countdown.minutes} мин
+                </Text>
+              </View>
+            </View>
+          )}
         </View>
-        <Text style={hero.wish}>Намерете подарък, който ще стопли сърцето ✨</Text>
-        <Snowdrift />
+        <Embroidery count={8} size={3} accent={colors.gold} />
       </View>
 
       <Card>
@@ -62,21 +66,28 @@ export default function HomeScreen() {
         )}
       </Card>
 
-      <Pressable onPress={() => router.push("/class")} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
-        <Card style={{ borderColor: colors.gold, borderWidth: 2, backgroundColor: colors.goldBg }}>
-          <Text style={styles.title}>🎅 Таен Дядо Коледа в класа</Text>
-          <Text style={styles.small}>
+      <Card style={{ borderLeftWidth: 3, borderLeftColor: colors.red }}>
+        <Pressable onPress={() => router.push("/class")} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+          <View style={styles.row}>
+            <Text style={styles.title}>Таен Дядо Коледа в класа</Text>
+            <Icon name="chevron-forward" color={colors.muted} />
+          </View>
+          <Text style={[styles.small, { marginTop: 4 }]}>
             {data.classes?.length
               ? `Вашите класове: ${data.classes.map((c) => c.name).join(", ")}`
-              : "Всеки подарява на случайно изтеглен съученик, без той да знае. Създайте клас или влезте с код."}
+              : "Учителят създава клас и дава код. Всеки влиза с кода, тегли име и подарява тайно до лимита."}
           </Text>
-        </Card>
-      </Pressable>
+        </Pressable>
+        <View style={[styles.wrap, { marginTop: 12, marginBottom: -8 }]}>
+          <Chip label="Създай клас и вземи код" onPress={() => router.push("/class/new")} />
+          <Chip label="Влез с код" onPress={() => router.push("/class/join")} />
+        </View>
+      </Card>
 
       <SectionTitle>Хора</SectionTitle>
       {data.people.length === 0 && (
         <EmptyState
-          emoji="🎁"
+          icon="gift-outline"
           title="Още няма никого в списъка"
           text="Добавете първия човек, на когото искате да подарите нещо. Опишете го и ще получите идеи за подаръци."
         />
@@ -95,35 +106,35 @@ export default function HomeScreen() {
               </Text>
               <Text style={[styles.small, isPersonOverBudget(p) && { color: colors.warning }]}>
                 {formatEur(personSpent(p))}
-                {p.budgetEur !== undefined ? ` / ${formatEur(p.budgetEur)}` : ""}
+                {p.budgetEur !== undefined ? ` / ${formatEur(personBudget(p)!)}` : ""}
               </Text>
             </View>
             <Text style={styles.small}>
-              {[p.relationship, p.age !== undefined ? `${p.age} г.` : undefined].filter(Boolean).join(" · ") || "—"}
+              {[
+                headcount(p) > 1 ? `група от ${headcount(p)} души${p.budgetEur !== undefined ? `, по ${formatEur(p.budgetEur)}` : ""}` : undefined,
+                p.relationship,
+                p.age !== undefined ? `${p.age} г.` : undefined,
+              ]
+                .filter(Boolean)
+                .join(" · ") || "—"}
               {"  ·  "}
               {giftCount(p.gifts.length)}
             </Text>
           </Card>
         </Pressable>
       ))}
-      <Button title="+ Добави човек" onPress={() => router.push("/person/new")} />
+      <Button title="Добави човек или група" icon="person-add-outline" onPress={() => router.push("/person/new")} />
     </ScrollView>
   );
 }
 
 const hero = StyleSheet.create({
-  box: {
-    backgroundColor: colors.pine,
-    borderRadius: 18,
-    padding: 16,
-    paddingBottom: 34,
-    marginBottom: 14,
-    overflow: "hidden",
-    borderWidth: 2,
-    borderColor: colors.gold,
-  },
-  label: { color: "#F6E7B0", fontSize: 15, fontWeight: "600" },
-  count: { color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 4 },
-  tree: { fontSize: 56, marginLeft: 8 },
-  wish: { color: "#E3F1E7", fontSize: 14, marginTop: 8 },
+  box: { backgroundColor: "#fff", paddingVertical: 12, paddingHorizontal: 14, marginBottom: 12, borderRadius: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  inner: { paddingVertical: 14, paddingHorizontal: 4 },
+  label: { color: colors.muted, fontSize: 15, fontFamily: fonts.strong },
+  countRow: { flexDirection: "row", alignItems: "flex-end" },
+  days: { color: colors.pine, fontSize: 84, lineHeight: 92, fontFamily: fonts.heading, letterSpacing: -3 },
+  unit: { color: colors.pine, fontSize: 24, fontFamily: fonts.heading },
+  rest: { color: colors.muted, fontSize: 15, marginTop: 2 },
+  merry: { color: colors.red, fontSize: 40, fontFamily: fonts.heading, marginTop: 6 },
 });
