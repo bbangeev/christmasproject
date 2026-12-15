@@ -10,6 +10,10 @@ A school project, due **18 December 2026**. A mobile app that helps you choose C
 
 The app UI is in Bulgarian. Everything runs locally on your computer and phone; nothing is published to an app store.
 
+## Easiest way: the website version
+
+The [`website`](website/) folder has the same app as a plain web page. **Double-click `website/index.html`** and it opens in your browser, with no installing and no server. It also has "Ideas by budget", several backup Bulgarian shops for every idea, and a Secret Santa draw that runs on one computer. See [website/README.md](website/README.md).
+
 ## How it is built
 
 ```
