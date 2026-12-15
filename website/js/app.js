@@ -704,8 +704,13 @@
       field("Име на класа *", "name", { value: v.name, placeholder: "напр. 11Б клас" }) +
         field("Лимит за подаръка (€) *", "limit", { value: v.limit, inputmode: "decimal", placeholder: "напр. 15" }) +
         field("Дата на размяната", "date", { value: v.date, placeholder: "напр. 20 декември" }) +
-        field("Имената на учениците, по едно на ред *", "names", { value: v.names, multiline: true, placeholder: "Мария Иванова\nГеорги Петров\nЕлена Стоянова" }) +
-        '<p class="small">Нужни са поне ' + Core.MIN_MEMBERS + " души. Имена можете да добавяте и по-късно, преди тегленето.</p>",
+        "",
+    );
+    html += '<h2 class="section">Участници</h2>';
+    html += card(
+      nameRowsHtml((f.names && f.names.length ? f.names : ["", "", ""]).map(function (n) { return { name: n }; })) +
+        '<p class="small">Напишете име и натиснете Enter за следващия. Може да поставите и цял списък наведнъж (копиран от Excel или чата на класа). Нужни са поне ' +
+        Core.MIN_MEMBERS + " души.</p>",
     );
     if (f.error) html += errorBox(f.error);
     html += button("Създай класа", "save-class", { submit: true }) + "</form>";
@@ -717,21 +722,145 @@
         var form = document.getElementById("class-form");
         form.addEventListener("input", function (e) { if (e.target.name) v[e.target.name] = e.target.value; });
         form.addEventListener("submit", function (e) { e.preventDefault(); saveClass(); });
+        setupNameRows(document.getElementById("name-rows"), function () {
+          f.names = readNameRows(document.getElementById("name-rows")).map(function (r) { return r.name; });
+        });
       },
     };
   }
 
-  function splitNames(text) {
+  // ---------- Name rows: one box per person, like a sign-up list ----------
+
+  function nameRowHtml(row, index) {
+    var extra = "";
+    if (row.id && row.withCard) {
+      extra = '<button type="button" class="text-btn row-card" data-action="likes-edit" data-arg="' + esc(row.id) + '">' +
+        (row.hasLikes ? icon("check") + "Карта" : "Карта") + "</button>";
+    }
+    return (
+      '<div class="name-row" data-id="' + esc(row.id || "") + '"><span class="num">' + (index + 1) + "</span>" +
+      '<input class="name-input" id="nr-' + index + '" value="' + esc(row.name) + '" placeholder="Име и инициал, напр. Мария И." autocomplete="off" aria-label="Участник ' + (index + 1) + '">' +
+      extra +
+      '<button type="button" class="row-remove" aria-label="Махни участника"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+    );
+  }
+
+  function nameRowsHtml(rows) {
+    // Always end with one empty row to type the next name in.
+    if (!rows.length || rows[rows.length - 1].name) rows = rows.concat([{ name: "" }]);
+    return (
+      '<div class="name-rows" id="name-rows">' + rows.map(nameRowHtml).join("") + "</div>" +
+      '<div class="row name-rows-foot"><button type="button" class="text-btn" id="add-row">+ Добави участник</button><span class="small" id="name-count"></span></div>'
+    );
+  }
+
+  function readNameRows(container) {
+    return Array.prototype.map.call(container.querySelectorAll(".name-row"), function (el) {
+      return { el: el, id: el.getAttribute("data-id") || "", name: el.querySelector(".name-input").value.trim() };
+    }).filter(function (r) { return r.name; });
+  }
+
+  function duplicateName(names) {
     var seen = {};
-    return String(text || "")
-      .split(/\n|,|;/)
-      .map(function (s) { return s.trim(); })
-      .filter(function (s) {
-        var k = s.toLocaleLowerCase();
-        if (!s || seen[k]) return false;
-        seen[k] = true;
-        return true;
+    for (var i = 0; i < names.length; i++) {
+      var key = names[i].toLocaleLowerCase();
+      if (seen[key]) return names[i];
+      seen[key] = true;
+    }
+    return null;
+  }
+
+  /** Makes the name list behave like a sign-up sheet. `onChange` runs after every edit. */
+  function setupNameRows(container, onChange) {
+    var count = document.getElementById("name-count");
+
+    function refresh() {
+      var rows = container.querySelectorAll(".name-row");
+      var seen = {};
+      var filled = 0;
+      var dup = false;
+      Array.prototype.forEach.call(rows, function (el, i) {
+        el.querySelector(".num").textContent = i + 1;
+        var input = el.querySelector(".name-input");
+        input.id = "nr-" + i;
+        input.setAttribute("aria-label", "Участник " + (i + 1));
+        var key = input.value.trim().toLocaleLowerCase();
+        el.classList.toggle("dup", Boolean(key && seen[key]));
+        if (key && seen[key]) dup = true;
+        if (key) { seen[key] = true; filled++; }
       });
+      count.textContent = dup
+        ? "Едно име е два пъти"
+        : filled + (filled === 1 ? " участник" : " участници") + (filled < Core.MIN_MEMBERS ? " · нужни са поне " + Core.MIN_MEMBERS : "");
+      count.classList.toggle("warn", dup);
+    }
+
+    function addRow(after, name) {
+      var holder = document.createElement("div");
+      holder.innerHTML = nameRowHtml({ name: name || "" }, 0);
+      var row = holder.firstChild;
+      if (after && after.nextSibling) container.insertBefore(row, after.nextSibling);
+      else container.appendChild(row);
+      return row;
+    }
+
+    function ensureEmptyLast() {
+      var last = container.lastElementChild;
+      if (!last || last.querySelector(".name-input").value.trim()) addRow(null);
+    }
+
+    function changed() {
+      ensureEmptyLast();
+      refresh();
+      onChange();
+    }
+
+    container.addEventListener("input", function () { changed(); });
+
+    container.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || !e.target.classList.contains("name-input")) return;
+      e.preventDefault();
+      var row = e.target.closest(".name-row");
+      if (!e.target.value.trim()) return;
+      var next = row.nextElementSibling || addRow(row);
+      changed();
+      next.querySelector(".name-input").focus();
+    });
+
+    container.addEventListener("paste", function (e) {
+      if (!e.target.classList.contains("name-input")) return;
+      var text = (e.clipboardData || window.clipboardData).getData("text");
+      var names = text.split(/\r?\n|\t|,|;/).map(function (n) { return n.trim(); }).filter(Boolean);
+      if (names.length < 2) return;
+      e.preventDefault();
+      var row = e.target.closest(".name-row");
+      var input = e.target;
+      if (input.value.trim()) {
+        row = addRow(row, names.shift());
+      } else {
+        input.value = names.shift();
+      }
+      names.forEach(function (n) { row = addRow(row, n); });
+      changed();
+      var last = container.lastElementChild.querySelector(".name-input");
+      last.focus();
+    });
+
+    container.addEventListener("click", function (e) {
+      var btn = e.target.closest(".row-remove");
+      if (!btn) return;
+      var row = btn.closest(".name-row");
+      if (container.querySelectorAll(".name-row").length > 1) row.remove();
+      else row.querySelector(".name-input").value = "";
+      changed();
+    });
+
+    document.getElementById("add-row").addEventListener("click", function () {
+      ensureEmptyLast();
+      container.lastElementChild.querySelector(".name-input").focus();
+    });
+
+    refresh();
   }
 
   function saveClass() {
@@ -742,8 +871,9 @@
     if (!name) return fail("Въведете име на класа.");
     var limit = Core.parseNumber(v.limit);
     if (limit === undefined || limit < 1 || limit > 1000) return fail("Лимитът трябва да е число между 1 и 1000 €.");
-    var names = splitNames(v.names);
-    if (!names.length) return fail("Въведете поне едно име.");
+    var names = readNameRows(document.getElementById("name-rows")).map(function (r) { return r.name; });
+    if (duplicateName(names)) return fail("Името „" + duplicateName(names) + "“ е написано два пъти. Добавете инициал на фамилията.");
+    if (names.length < Core.MIN_MEMBERS) return fail("Въведете поне " + Core.MIN_MEMBERS + " имена.");
     var k = {
       id: Core.newId(),
       name: name,
@@ -769,6 +899,25 @@
     ].filter(Boolean).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
   }
 
+  function exclusionsHtml(k) {
+    var name = function (id) { var m = member(k, id); return m ? m.name : "?"; };
+    var list = (k.exclusions || []).map(function (p, i) {
+      return '<div class="member excl"><span><strong>' + esc(name(p[0])) + '</strong> и <strong>' + esc(name(p[1])) + "</strong>" +
+        '<span class="small">няма да се изтеглят един друг</span></span>' +
+        '<button type="button" class="text-btn warn" data-action="exclusion-remove" data-arg="' + i + '">Махни</button></div>';
+    }).join("");
+    var options = '<option value="">избери…</option>' + k.members.map(function (m) {
+      return '<option value="' + esc(m.id) + '">' + esc(m.name) + "</option>";
+    }).join("");
+    return (
+      '<p class="small">По желание. Например брат и сестра или най-добри приятели, които и без това си подаряват.</p>' +
+      list +
+      '<div class="exclusion-add"><select id="ex-a" aria-label="Първи ученик">' + options + '</select><span class="muted">и</span>' +
+      '<select id="ex-b" aria-label="Втори ученик">' + options + "</select>" +
+      button("Добави", "exclusion-add", { variant: "secondary" }) + "</div>"
+    );
+  }
+
   function classPage(id) {
     var k = findClass(id);
     if (!k) return { title: "Не е намерен", back: "#/class", html: empty("Класът не е намерен", "Може да е бил изтрит.") };
@@ -790,16 +939,11 @@
         html += likesForm(k, member(k, ui.editLikes.memberId));
       }
       html += card(
-        k.members.map(function (m) {
-          return '<div class="member"><span><strong>' + esc(m.name) + '</strong><span class="small">' +
-            (m.likes ? "картата е попълнена" : "без карта „Какво харесвам“") + "</span></span>" +
-            '<span class="member-actions"><button type="button" class="text-btn" data-action="likes-edit" data-arg="' + esc(m.id) + '">Карта</button>' +
-            '<button type="button" class="text-btn warn" data-action="member-remove" data-arg="' + esc(m.id) + '">Махни</button></span></div>';
-        }).join("") +
-          '<form id="add-member" class="add-member"><input name="newMember" id="f-newMember" placeholder="Ново име" autocomplete="off">' +
-          button("Добави", "noop", { variant: "secondary", submit: true }) + "</form>",
+        nameRowsHtml(k.members.map(function (m) { return { id: m.id, name: m.name, withCard: true, hasLikes: Boolean(m.likes) }; })) +
+          '<p class="small">„Карта“ = какво харесва ученикът. Който го изтегли, ще я види заедно с идеи за подарък до лимита.</p>',
       );
-      html += '<p class="small">„Карта“ = какво харесва ученикът. Който го изтегли, ще я види заедно с идеи за подарък до лимита.</p>';
+      html += '<h2 class="section">Кой не може да тегли кого</h2>';
+      html += card('<div id="exclusions">' + exclusionsHtml(k) + "</div>");
       if (ui.classError) html += errorBox(ui.classError);
       html += button("Тегли", "draw", { arg: id, icon: "shuffle", disabled: k.members.length < Core.MIN_MEMBERS });
       if (k.members.length < Core.MIN_MEMBERS) html += '<p class="small center">Нужни са поне ' + Core.MIN_MEMBERS + " ученици.</p>";
@@ -832,23 +976,32 @@
       back: "#/class",
       html: html,
       after: function () {
-        var add = document.getElementById("add-member");
-        if (add) {
-          add.addEventListener("submit", function (e) {
-            e.preventDefault();
-            var input = add.elements.newMember;
-            var names = splitNames(input.value);
-            ui.classError = null;
-            names.forEach(function (n) {
-              if (k.members.some(function (m) { return m.name.toLocaleLowerCase() === n.toLocaleLowerCase(); })) {
-                ui.classError = "Вече има ученик с име „" + n + "“. Добавете инициал на фамилията.";
-              } else {
-                k.members.push({ id: Core.newId(), name: n });
+        var rowsEl = document.getElementById("name-rows");
+        if (rowsEl) {
+          setupNameRows(rowsEl, function () {
+            // Keep the class in the same order as the boxes; new names become new students.
+            var byId = {};
+            k.members.forEach(function (m) { byId[m.id] = m; });
+            k.members = readNameRows(rowsEl).map(function (r) {
+              var m = r.id && byId[r.id];
+              if (m) {
+                m.name = r.name;
+                return m;
               }
+              m = { id: Core.newId(), name: r.name };
+              r.el.setAttribute("data-id", m.id);
+              var holder = document.createElement("div");
+              holder.innerHTML = '<button type="button" class="text-btn row-card" data-action="likes-edit" data-arg="' + esc(m.id) + '">Карта</button>';
+              r.el.insertBefore(holder.firstChild, r.el.querySelector(".row-remove"));
+              return m;
             });
-            commit();
-            var again = document.getElementById("f-newMember");
-            if (again) again.focus();
+            var ids = {};
+            k.members.forEach(function (m) { ids[m.id] = true; });
+            k.exclusions = (k.exclusions || []).filter(function (p) { return ids[p[0]] && ids[p[1]]; });
+            Core.save(data);
+            document.getElementById("exclusions").innerHTML = exclusionsHtml(k);
+            var drawBtn = root.querySelector('[data-action="draw"]');
+            if (drawBtn) drawBtn.disabled = k.members.length < Core.MIN_MEMBERS;
           });
         }
         var lf = document.getElementById("likes-form");
@@ -1041,6 +1194,22 @@
     "save-class": function () {},
     "likes-edit": function (memberId) { ui.editLikes = { classId: route()[1], memberId: memberId }; render(); window.scrollTo(0, 0); },
     "likes-cancel": function () { ui.editLikes = null; render(); },
+    "exclusion-add": function () {
+      var k = findClass(route()[1]);
+      var a = document.getElementById("ex-a").value;
+      var b = document.getElementById("ex-b").value;
+      if (!a || !b) return flash("Изберете двама ученици.");
+      if (a === b) return flash("Изберете двама различни ученици.");
+      k.exclusions = k.exclusions || [];
+      var exists = k.exclusions.some(function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); });
+      if (!exists) k.exclusions.push([a, b]);
+      commit();
+    },
+    "exclusion-remove": function (i) {
+      var k = findClass(route()[1]);
+      k.exclusions.splice(Number(i), 1);
+      commit();
+    },
     "member-remove": function (memberId) {
       var k = findClass(route()[1]);
       k.members = k.members.filter(function (m) { return m.id !== memberId; });
@@ -1049,7 +1218,18 @@
     draw: function (id) {
       var k = findClass(id);
       if (k.members.length < Core.MIN_MEMBERS) return;
-      k.assignments = Core.drawPairs(k.members.map(function (m) { return m.id; }));
+      var dup = duplicateName(k.members.map(function (m) { return m.name; }));
+      ui.classError = null;
+      if (dup) {
+        ui.classError = "Името „" + dup + "“ е написано два пъти. Добавете инициал на фамилията.";
+        return render();
+      }
+      try {
+        k.assignments = Core.drawPairs(k.members.map(function (m) { return m.id; }), undefined, k.exclusions);
+      } catch (e) {
+        ui.classError = e.message;
+        return render();
+      }
       k.drawnAt = Date.now();
       k.seen = {};
       k.revealedAt = undefined;

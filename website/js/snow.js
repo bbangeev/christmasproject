@@ -1,5 +1,4 @@
-/* Gentle falling snow behind the page. Stops when switched off or when the
- * person prefers reduced motion. */
+/* Gentle falling snow over the page, switched on and off in Settings. */
 var Snow = (function () {
   "use strict";
 
@@ -8,7 +7,6 @@ var Snow = (function () {
   var flakes = [];
   var running = false;
   var frame = 0;
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function resize() {
     var dpr = window.devicePixelRatio || 1;
@@ -24,10 +22,10 @@ var Snow = (function () {
     return {
       x: Math.random() * window.innerWidth,
       y: anywhere ? Math.random() * window.innerHeight : -6,
-      r: 0.8 + Math.random() * 2.4,
+      r: 1.4 + Math.random() * 2.8,
       speed: 0.25 + Math.random() * 0.7,
       drift: Math.random() * Math.PI * 2,
-      alpha: 0.45 + Math.random() * 0.45,
+      alpha: 0.85 + Math.random() * 0.15,
     };
   }
 
@@ -40,18 +38,23 @@ var Snow = (function () {
       f.drift += 0.01;
       f.x += Math.sin(f.drift) * 0.3;
       if (f.y > window.innerHeight + 6) flakes[i] = f = newFlake(false);
+      // The page is light, so each flake is white with a soft blue-grey glow to stay visible.
       ctx.beginPath();
       ctx.fillStyle = "rgba(255,255,255," + f.alpha + ")";
-      ctx.shadowColor = "rgba(120,140,170,0.35)";
-      ctx.shadowBlur = 2;
+      ctx.shadowColor = "rgba(80,110,150,0.55)";
+      ctx.shadowBlur = 5;
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fill();
     }
     frame = requestAnimationFrame(tick);
   }
 
+  /**
+   * Snow follows the switch in Settings only. (It used to stay off on
+   * computers set to "reduce motion", which many school laptops are, so the
+   * switch looked broken.) Turn it off in Settings if it is distracting.
+   */
   function set(on) {
-    on = on && !reduce;
     canvas.hidden = !on;
     if (on === running) return;
     running = on;

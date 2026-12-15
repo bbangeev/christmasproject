@@ -234,9 +234,23 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .steps li { margin: 4px 0; }
 .member { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
 .member strong { display: block; }
+.member.excl strong { display: inline; }
 .member-actions { display: flex; gap: 6px; flex: none; }
-.add-member { display: flex; gap: 8px; margin-top: 12px; }
-.add-member .btn { width: auto; margin: 0; }
+.name-rows { counter-reset: none; }
+.name-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.name-row .num { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--gold-soft); color: var(--pine); font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; }
+.name-row .name-input { flex: 1; min-width: 0; font: 16px var(--font); color: var(--ink); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; }
+.name-row .name-input:focus { outline: none; border-color: var(--pine); box-shadow: 0 0 0 3px rgba(31, 74, 58, 0.15); }
+.name-row.dup .name-input { border-color: var(--warn); background: var(--warn-bg); }
+.name-row .row-card { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.name-row .row-card .icon { width: 16px; height: 16px; color: var(--ok); }
+.row-remove { width: 34px; height: 34px; flex: none; border: none; background: none; color: var(--muted); border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.row-remove:hover { background: var(--warn-bg); color: var(--warn); }
+.name-row:last-child .row-remove { visibility: hidden; }
+.name-rows-foot { margin-top: 4px; }
+.exclusion-add { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.exclusion-add select { flex: 1; min-width: 120px; width: auto; }
+.exclusion-add .btn { width: auto; margin: 0; }
 .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 10px; }
 .name-btn {
   display: flex; align-items: center; gap: 8px;

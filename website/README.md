@@ -33,9 +33,11 @@ python -m http.server 8080
   OLX and Google Shopping for Bulgaria. That way, if one shop has sold out,
   there's somewhere else to look.
 - **Nearby stores** from OpenStreetMap, using the browser's location.
-- **Class Secret Santa on one computer**: create a class with a price limit,
-  type in the names, fill in each student's "what I like" card if you want,
-  and press "Тегли". Each student comes to the computer alone, clicks their own
+- **Class Secret Santa on one computer**: create a class with a price limit and
+  type the names into the numbered boxes. Press Enter to go to the next box, or
+  paste a whole list copied from Excel or the class chat. If you want, fill in
+  each student's "what I like" card and choose who can't draw whom (for example
+  siblings), then press "Тегли". Each student comes to the computer alone, clicks their own
   name and sees only who they give to, with gift ideas within the limit. At the
   exchange, "Покажи всички двойки" shows every pair.
 - **Settings**: overall budget, snow on or off, an API key, and a backup copy of

@@ -287,14 +287,47 @@ var Core = (function () {
    * Shuffle everyone into a circle; each person gives to the next one.
    * Nobody gets themselves and everyone gives and gets exactly one gift.
    */
-  function drawPairs(ids, random) {
+  function drawPairs(ids, random, exclusions) {
     if (ids.length < 2) throw new Error("Нужни са поне 2 души за теглене.");
-    var circle = shuffle(ids, random);
-    var pairs = {};
-    circle.forEach(function (giver, i) {
-      pairs[giver] = circle[(i + 1) % circle.length];
+    // Pairs that must not draw each other (e.g. brother and sister), in both directions.
+    var banned = {};
+    (exclusions || []).forEach(function (pair) {
+      banned[pair[0] + ">" + pair[1]] = true;
+      banned[pair[1] + ">" + pair[0]] = true;
     });
-    return pairs;
+    var allowed = function (giver, recipient) { return giver !== recipient && !banned[giver + ">" + recipient]; };
+
+    // First try the circle a number of times: it also avoids two people simply swapping gifts.
+    for (var attempt = 0; attempt < 2000; attempt++) {
+      var circle = shuffle(ids, random);
+      var ok = circle.every(function (giver, i) { return allowed(giver, circle[(i + 1) % circle.length]); });
+      if (ok) {
+        var pairs = {};
+        circle.forEach(function (giver, i) { pairs[giver] = circle[(i + 1) % circle.length]; });
+        return pairs;
+      }
+      if (!exclusions || !exclusions.length) break;
+    }
+
+    // With many exclusions a single circle may not exist: find any fair matching instead.
+    var givers = shuffle(ids, random);
+    var result = {};
+    var taken = {};
+    function place(i) {
+      if (i === givers.length) return true;
+      var options = shuffle(ids, random);
+      for (var j = 0; j < options.length; j++) {
+        var r = options[j];
+        if (taken[r] || !allowed(givers[i], r)) continue;
+        taken[r] = true;
+        result[givers[i]] = r;
+        if (place(i + 1)) return true;
+        taken[r] = false;
+      }
+      return false;
+    }
+    if (!place(0)) throw new Error("С тези изключения тегленето е невъзможно. Махнете някое изключение и опитайте пак.");
+    return result;
   }
 
   return {
