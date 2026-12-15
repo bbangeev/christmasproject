@@ -213,11 +213,30 @@ var AI = (function () {
     });
   }
 
-  /** Real shops of one type within 3 km, closest first. */
-  async function nearbyStores(storeType) {
-    var c = await currentPosition();
+  /** Cities to look for stores in, by their centre. Varna is the default. */
+  var CITIES = [
+    { id: "varna", name: "Варна", latitude: 43.2141, longitude: 27.9147 },
+    { id: "sofia", name: "София", latitude: 42.6977, longitude: 23.3219 },
+    { id: "plovdiv", name: "Пловдив", latitude: 42.1354, longitude: 24.7453 },
+    { id: "burgas", name: "Бургас", latitude: 42.5048, longitude: 27.4626 },
+    { id: "ruse", name: "Русе", latitude: 43.8356, longitude: 25.9657 },
+    { id: "stara-zagora", name: "Стара Загора", latitude: 42.4258, longitude: 25.6345 },
+    { id: "here", name: "Моето местоположение" },
+  ];
+  function city(id) {
+    return CITIES.filter(function (c) { return c.id === id; })[0] || CITIES[0];
+  }
+
+  /**
+   * Real shops of one type, closest first: within 6 km of the city centre
+   * (Varna unless changed in Settings), or within 3 km of "my location".
+   */
+  async function nearbyStores(storeType, cityId) {
+    var place = city(cityId);
+    var c = place.id === "here" ? await currentPosition() : place;
+    var radius = place.id === "here" ? 3000 : 6000;
     var types = [storeType, "department_store", "mall"].filter(function (v, i, a) { return a.indexOf(v) === i; }).join("|");
-    var query = "[out:json][timeout:20];\nnwr[\"shop\"~\"^(" + types + ")$\"][\"name\"](around:3000," + c.latitude + "," + c.longitude + ");\nout center tags 40;";
+    var query = "[out:json][timeout:20];\nnwr[\"shop\"~\"^(" + types + ")$\"][\"name\"](around:" + radius + "," + c.latitude + "," + c.longitude + ");\nout center tags 40;";
     var res;
     try {
       res = await fetch("https://overpass-api.de/api/interpreter", {
@@ -249,5 +268,5 @@ var AI = (function () {
     return stores.sort(function (a, b) { return a.distanceM - b.distanceM; }).slice(0, 15);
   }
 
-  return { suggest: suggest, nearbyStores: nearbyStores, getKey: getKey, setKey: setKey, hasKey: hasKey };
+  return { suggest: suggest, nearbyStores: nearbyStores, CITIES: CITIES, city: city, getKey: getKey, setKey: setKey, hasKey: hasKey };
 })();

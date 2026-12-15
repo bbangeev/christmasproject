@@ -426,12 +426,13 @@
     };
     var storesHtml;
     if (!stores) {
-      storesHtml = button("Магазини наблизо", "stores", { variant: "secondary", arg: key, arg2: s.storeType, busy: ui.storesLoading[key], disabled: ui.storesLoading[key] });
+      storesHtml = button(AI.city(data.city).id === "here" ? "Магазини наблизо" : "Магазини във " + AI.city(data.city).name, "stores", { variant: "secondary", arg: key, arg2: s.storeType, busy: ui.storesLoading[key], disabled: ui.storesLoading[key] });
     } else if (!stores.length) {
-      storesHtml = '<p class="small">Няма намерени подходящи магазини в радиус 3 км. Опитайте онлайн магазините отгоре.</p>';
+      storesHtml = '<p class="small">Няма намерени подходящи магазини ' + (AI.city(data.city).id === "here" ? "в радиус 3 км" : "във " + esc(AI.city(data.city).name)) + ". Опитайте онлайн магазините отгоре.</p>";
     } else {
-      storesHtml = '<p class="label">Магазини наблизо</p>' + stores.slice(0, 5).map(function (st) {
-        return '<div class="store"><p>' + esc(st.name) + " · " + (st.distanceM < 1000 ? st.distanceM + " м" : (st.distanceM / 1000).toFixed(1) + " км") + "</p>" +
+      var here = AI.city(data.city).id === "here";
+      storesHtml = '<p class="label">' + (here ? "Магазини наблизо" : "Магазини във " + esc(AI.city(data.city).name)) + "</p>" + stores.slice(0, 6).map(function (st) {
+        return '<div class="store"><p>' + esc(st.name) + " · " + (st.distanceM < 1000 ? st.distanceM + " м" : (st.distanceM / 1000).toFixed(1) + " км") + (here ? "" : " от центъра") + "</p>" +
           (st.address || st.openingHours ? '<p class="small">' + esc([st.address, st.openingHours].filter(Boolean).join(" · ")) + "</p>" : "") +
           '<a class="link" href="' + esc(st.directionsUrl) + '" target="_blank" rel="noopener noreferrer">Упътване</a></div>';
       }).join("");
@@ -471,6 +472,9 @@
         '<p class="label gap">До колко евро</p><div class="wrap">' +
         BUDGETS.map(function (b) { return chip("до " + b + " €", "goto", { arg: "#/ideas/" + b + (topic >= 0 ? "/" + topic : ""), active: b === budget }); }).join("") +
         "</div>" +
+        '<form id="custom-budget" class="custom-budget"><label for="f-custom">Своя сума</label>' +
+        '<input id="f-custom" inputmode="decimal" autocomplete="off" placeholder="напр. 25" value="' + (BUDGETS.indexOf(budget) < 0 ? esc(budget) : "") + '">' +
+        '<span class="muted">€</span>' + button("Покажи", "noop", { variant: "secondary", submit: true }) + "</form>" +
         '<p class="label gap">Какво</p><div class="wrap">' +
         chip("Всички", "goto", { arg: "#/ideas/" + budget, active: topic < 0 }) +
         topics.map(function (t, i) { return chip(t.label, "goto", { arg: "#/ideas/" + budget + "/" + i, active: i === topic }); }).join("") +
@@ -516,6 +520,12 @@
       back: "#/",
       html: html,
       after: function () {
+        document.getElementById("custom-budget").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var n = Core.parseNumber(document.getElementById("f-custom").value);
+          if (n === undefined || n < 1 || n > 10000) return flash("Въведете сума в евро, напр. 25.");
+          go("#/ideas/" + Math.round(n * 100) / 100 + (topic >= 0 ? "/" + topic : ""));
+        });
         root.querySelectorAll("select[data-save-to]").forEach(function (sel) {
           sel.addEventListener("change", function () {
             var p = findPerson(sel.value);
@@ -616,6 +626,14 @@
     );
     html += "</form>";
     html += card(
+      "<h2>Град за магазините</h2>" +
+        '<p class="small">Бутонът „Магазини във…“ търси истински магазини в този град, без да пита за местоположение.</p>' +
+        '<select id="city-select" aria-label="Град">' +
+        AI.CITIES.map(function (c) {
+          return '<option value="' + c.id + '"' + (AI.city(data.city).id === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>";
+        }).join("") + "</select>",
+    );
+    html += card(
       "<h2>Сняг</h2>" +
         '<label class="toggle"><input type="checkbox" id="snow-toggle"' + (data.snowOff ? "" : " checked") + "> Падащ сняг</label>",
     );
@@ -638,6 +656,12 @@
           commit();
         });
         document.getElementById("import-file").addEventListener("change", importFile);
+        document.getElementById("city-select").addEventListener("change", function (e) {
+          data.city = e.target.value;
+          ui.stores = {};
+          commit();
+          flash("Магазините ще се търсят: " + AI.city(data.city).name + ".");
+        });
       },
     };
   }
@@ -1151,7 +1175,7 @@
       ui.storesError[key] = null;
       render();
       try {
-        ui.stores[key] = await AI.nearbyStores(storeType);
+        ui.stores[key] = await AI.nearbyStores(storeType, data.city);
       } catch (e) {
         ui.storesError[key] = e.message;
       } finally {

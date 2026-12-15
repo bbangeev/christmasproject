@@ -27,12 +27,12 @@ python -m http.server 8080
   from idea to bought, wrapped and given. There's a budget per person and an
   overall budget.
 - **Ideas by budget** (`#/ideas/40`): about 50 ready ideas, filtered by price
-  (up to 10 / 20 / 30 / 40 / 60 / 100 €) and by kind.
+  (up to 10 / 20 / 30 / 40 / 60 / 100 €, or any amount you type) and by kind.
 - **Several Bulgarian shops for every idea**: three main shops for that kind of
   gift, Pazaruvaj for comparing prices, and, under "Още места", backup shops,
   OLX and Google Shopping for Bulgaria. That way, if one shop has sold out,
   there's somewhere else to look.
-- **Nearby stores** from OpenStreetMap, using the browser's location.
+- **Stores in Varna** from OpenStreetMap, with no location prompt. Settings can switch to another big city or to "my location".
 - **Class Secret Santa on one computer**: create a class with a price limit and
   type the names into the numbered boxes. Press Enter to go to the next box, or
   paste a whole list copied from Excel or the class chat. If you want, fill in
