@@ -127,6 +127,25 @@
   var DEMO_NOTICE =
     "Това са примерни идеи от готов списък, подбрани по думите в описанието. За истински AI идеи добавете API ключ в <a href=\"#/settings\">Настройки</a>.";
 
+  /** "във Варна", "в София": Bulgarian uses "във" before в and ф. */
+  function inCity(name) {
+    return (/^[вфВФ]/.test(name) ? "във " : "в ") + name;
+  }
+
+  /** "2026-12-20" -> "20 декември 2026". Older free-text dates are shown as typed. */
+  function formatDate(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!m) return value || "";
+    var months = ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"];
+    return Number(m[3]) + " " + months[Number(m[2]) - 1] + " " + m[1] + " г.";
+  }
+
+  function todayIso() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
   // ---------- Routing ----------
 
   function route() {
@@ -177,7 +196,7 @@
 
     html +=
       '<div class="hero">' + embroidery(8, 3, "#E7C068", "#E04A55") + '<div class="hero-inner">' +
-      '<p class="hero-label">' + (c.isChristmas ? "Днес е Бъдни вечер" : "До Бъдни вечер остават") + "</p>" +
+      '<p class="hero-label">' + (c.isChristmas ? "Днес е Бъдни вечер" : c.days === 1 ? "До Бъдни вечер остава" : "До Бъдни вечер остават") + "</p>" +
       (c.isChristmas
         ? '<p class="merry">Весела Коледа!</p>'
         : '<div class="count"><span class="days">' + c.days + '</span><span><span class="unit">' + (c.days === 1 ? "ден" : "дни") +
@@ -207,7 +226,7 @@
         '<p class="small">' +
         (data.classes.length
           ? "Вашите класове: " + esc(data.classes.map(function (k) { return k.name; }).join(", "))
-          : "Създайте клас, въведете имената, натиснете „Тегли“ и всеки поглежда сам кого подарява. Всичко става на този компютър.") +
+          : "Създайте клас, въведете имената, натиснете „Тегли“ и всеки поглежда сам на кого подарява. Всичко става на този компютър.") +
         "</p>" +
         '<div class="wrap">' + chip("Създай клас", "goto", { arg: "#/class/new" }) + "</div>",
       "accent",
@@ -251,8 +270,8 @@
         chip("Група (напр. клас)", "form-group", { arg: "1", active: f.isGroup }) + "</div>" +
         field(f.isGroup ? "Име на групата *" : "Име *", "name", { value: v.name, placeholder: f.isGroup ? "напр. 11Б клас" : "напр. Татко" }) +
         (f.isGroup ? field("Колко души? *", "groupSize", { value: v.groupSize, inputmode: "numeric", placeholder: "напр. 26" }) : "") +
-        field(f.isGroup ? "Възраст (горе-долу)" : "Възраст", "age", { value: v.age, inputmode: "numeric", placeholder: f.isGroup ? "напр. 17" : "напр. 62" }) +
-        field("Кой ви е?", "relationship", { value: v.relationship, placeholder: f.isGroup ? "моят клас, колегите…" : "баща, приятелка, колега…" }) +
+        field(f.isGroup ? "Възраст (приблизително)" : "Възраст", "age", { value: v.age, inputmode: "numeric", placeholder: f.isGroup ? "напр. 17" : "напр. 62" }) +
+        field("Какъв ви е?", "relationship", { value: v.relationship, placeholder: f.isGroup ? "моят клас, колегите…" : "баща, приятелка, колега…" }) +
         field(f.isGroup ? "Бюджет на човек (€)" : "Бюджет за този човек (€)", "budget", { value: v.budget, inputmode: "decimal", placeholder: "напр. 20" }) +
         (f.isGroup
           ? '<p class="small">Всеки в групата получава еднакъв подарък в рамките на този бюджет. Искате всеки да тегли име и да подарява тайно? <a href="#/class/new" class="link">Създайте клас за Таен Дядо Коледа</a>.</p>'
@@ -353,7 +372,7 @@
     var on = listening && listening.field === fieldName;
     return (
       '<button type="button" class="btn secondary voice' + (on ? " on" : "") + '" data-action="voice" data-arg="' + fieldName + '">' +
-      icon("mic") + "<span>" + (on ? "Слушам… натиснете за стоп" : "Кажи го с глас") + "</span></button>"
+      icon("mic") + "<span>" + (on ? "Слушам… натиснете, за да спрете" : "Кажете го с глас") + "</span></button>"
     );
   }
 
@@ -426,12 +445,12 @@
     };
     var storesHtml;
     if (!stores) {
-      storesHtml = button(AI.city(data.city).id === "here" ? "Магазини наблизо" : "Магазини във " + AI.city(data.city).name, "stores", { variant: "secondary", arg: key, arg2: s.storeType, busy: ui.storesLoading[key], disabled: ui.storesLoading[key] });
+      storesHtml = button(AI.city(data.city).id === "here" ? "Магазини наблизо" : "Магазини " + inCity(AI.city(data.city).name), "stores", { variant: "secondary", arg: key, arg2: s.storeType, busy: ui.storesLoading[key], disabled: ui.storesLoading[key] });
     } else if (!stores.length) {
-      storesHtml = '<p class="small">Няма намерени подходящи магазини ' + (AI.city(data.city).id === "here" ? "в радиус 3 км" : "във " + esc(AI.city(data.city).name)) + ". Опитайте онлайн магазините отгоре.</p>";
+      storesHtml = '<p class="small">Няма намерени подходящи магазини ' + (AI.city(data.city).id === "here" ? "в радиус 3 км" : esc(inCity(AI.city(data.city).name))) + ". Опитайте онлайн магазините отгоре.</p>";
     } else {
       var here = AI.city(data.city).id === "here";
-      storesHtml = '<p class="label">' + (here ? "Магазини наблизо" : "Магазини във " + esc(AI.city(data.city).name)) + "</p>" + stores.slice(0, 6).map(function (st) {
+      storesHtml = '<p class="label">' + (here ? "Магазини наблизо" : "Магазини " + esc(inCity(AI.city(data.city).name))) + "</p>" + stores.slice(0, 6).map(function (st) {
         return '<div class="store"><p>' + esc(st.name) + " · " + (st.distanceM < 1000 ? st.distanceM + " м" : (st.distanceM / 1000).toFixed(1) + " км") + (here ? "" : " от центъра") + "</p>" +
           (st.address || st.openingHours ? '<p class="small">' + esc([st.address, st.openingHours].filter(Boolean).join(" · ")) + "</p>" : "") +
           '<a class="link" href="' + esc(st.directionsUrl) + '" target="_blank" rel="noopener noreferrer">Упътване</a></div>';
@@ -468,14 +487,14 @@
     var html = "";
     html += card(
       "<h2>Идеи за подарък по бюджет</h2>" +
-        '<p class="small">Изберете колко искате да дадете и за какво се интересува човекът. Всяка идея има няколко български магазина, за да има къде другаде да погледнете, ако някъде я няма.</p>' +
+        '<p class="small">Изберете колко искате да дадете и от какво се интересува човекът. Всяка идея има няколко български магазина, за да има къде другаде да погледнете, ако някъде я няма.</p>' +
         '<p class="label gap">До колко евро</p><div class="wrap">' +
         BUDGETS.map(function (b) { return chip("до " + b + " €", "goto", { arg: "#/ideas/" + b + (topic >= 0 ? "/" + topic : ""), active: b === budget }); }).join("") +
         "</div>" +
         '<form id="custom-budget" class="custom-budget"><label for="f-custom">Своя сума</label>' +
         '<input id="f-custom" inputmode="decimal" autocomplete="off" placeholder="напр. 25" value="' + (BUDGETS.indexOf(budget) < 0 ? esc(budget) : "") + '">' +
         '<span class="muted">€</span>' + button("Покажи", "noop", { variant: "secondary", submit: true }) + "</form>" +
-        '<p class="label gap">Какво</p><div class="wrap">' +
+        '<p class="label gap">Вид подарък</p><div class="wrap">' +
         chip("Всички", "goto", { arg: "#/ideas/" + budget, active: topic < 0 }) +
         topics.map(function (t, i) { return chip(t.label, "goto", { arg: "#/ideas/" + budget + "/" + i, active: i === topic }); }).join("") +
         "</div>",
@@ -507,7 +526,7 @@
     html += '<div class="grid">';
     list.forEach(function (item) {
       var extra = data.people.length
-        ? '<label class="save-to"><span class="label">Запази за</span><select data-save-to="' + esc(item.key) + '"><option value="">избери човек…</option>' +
+        ? '<label class="save-to"><span class="label">Запази за</span><select data-save-to="' + esc(item.key) + '"><option value="">изберете човек…</option>' +
           data.people.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + "</option>"; }).join("") + "</select></label>"
         : "";
       html += suggestionCard(item.s, item.key, null, false, null, extra, true);
@@ -587,7 +606,7 @@
     if (ui.error[id] && !loading) html += errorBox(ui.error[id], "ideas-retry", id);
     if (loading) html += thinking();
     if (!p.suggestions && !loading && !ui.error[id]) html += button("Покажи идеи", "ideas", { arg: id });
-    if (p.suggestions && !p.suggestions.length && !loading) html += empty("Няма идеи този път", "Опитайте „Нови идеи“ или добавете повече за човека.");
+    if (p.suggestions && !p.suggestions.length && !loading) html += empty("Няма идеи този път", "Опитайте „Нови идеи“ или добавете още информация за човека.");
     if (!loading && p.suggestions) {
       p.suggestions.forEach(function (s, i) {
         var saved = p.gifts.some(function (g) { return g.title === s.title; });
@@ -627,7 +646,7 @@
     html += "</form>";
     html += card(
       "<h2>Град за магазините</h2>" +
-        '<p class="small">Бутонът „Магазини във…“ търси истински магазини в този град, без да пита за местоположение.</p>' +
+        '<p class="small">Бутонът „Магазини в…“ търси истински магазини в избрания град, без да пита за местоположение.</p>' +
         '<select id="city-select" aria-label="Град">' +
         AI.CITIES.map(function (c) {
           return '<option value="' + c.id + '"' + (AI.city(data.city).id === c.id ? " selected" : "") + ">" + esc(c.name) + "</option>";
@@ -660,7 +679,7 @@
           data.city = e.target.value;
           ui.stores = {};
           commit();
-          flash("Магазините ще се търсят: " + AI.city(data.city).name + ".");
+          flash(AI.city(data.city).id === "here" ? "Магазините ще се търсят около вас." : "Магазините ще се търсят " + inCity(AI.city(data.city).name) + ".");
         });
       },
     };
@@ -727,13 +746,13 @@
     html += card(
       field("Име на класа *", "name", { value: v.name, placeholder: "напр. 11Б клас" }) +
         field("Лимит за подаръка (€) *", "limit", { value: v.limit, inputmode: "decimal", placeholder: "напр. 15" }) +
-        field("Дата на размяната", "date", { value: v.date, placeholder: "напр. 20 декември" }) +
+        '<label class="field"><span class="label">Дата на размяната</span><input type="date" name="date" id="f-date" min="' + todayIso() + '" value="' + esc(v.date) + '"></label>' +
         "",
     );
     html += '<h2 class="section">Участници</h2>';
     html += card(
       nameRowsHtml((f.names && f.names.length ? f.names : ["", "", ""]).map(function (n) { return { name: n }; })) +
-        '<p class="small">Напишете име и натиснете Enter за следващия. Може да поставите и цял списък наведнъж (копиран от Excel или чата на класа). Нужни са поне ' +
+        '<p class="small">Напишете име и натиснете Enter, за да минете на следващото. Можете да поставите и цял списък наведнъж (копиран от Excel или от чата на класа). Нужни са поне ' +
         Core.MIN_MEMBERS + " души.</p>",
     );
     if (f.error) html += errorBox(f.error);
@@ -814,7 +833,7 @@
         if (key) { seen[key] = true; filled++; }
       });
       count.textContent = dup
-        ? "Едно име е два пъти"
+        ? "Едно име е написано два пъти"
         : filled + (filled === 1 ? " участник" : " участници") + (filled < Core.MIN_MEMBERS ? " · нужни са поне " + Core.MIN_MEMBERS : "");
       count.classList.toggle("warn", dup);
     }
@@ -930,7 +949,7 @@
         '<span class="small">няма да се изтеглят един друг</span></span>' +
         '<button type="button" class="text-btn warn" data-action="exclusion-remove" data-arg="' + i + '">Махни</button></div>';
     }).join("");
-    var options = '<option value="">избери…</option>' + k.members.map(function (m) {
+    var options = '<option value="">изберете…</option>' + k.members.map(function (m) {
       return '<option value="' + esc(m.id) + '">' + esc(m.name) + "</option>";
     }).join("");
     return (
@@ -953,7 +972,10 @@
     var html = "";
     html += card(
       '<div class="row"><h2>' + esc(k.name) + "</h2></div>" +
-        "<p>Лимит за подаръка: <strong>" + Core.formatEur(k.priceLimitEur) + "</strong>" + (k.exchangeDate ? " · размяна: " + esc(k.exchangeDate) : "") + "</p>" +
+        "<p>Лимит за подаръка: <strong>" + Core.formatEur(k.priceLimitEur) + "</strong>" + (k.exchangeDate ? " · размяна: " + esc(formatDate(k.exchangeDate)) : "") + "</p>" +
+        (!k.revealedAt
+          ? '<label class="date-edit"><span class="small">Дата на размяната</span><input type="date" id="class-date" min="' + todayIso() + '" value="' + esc(/^\d{4}-\d{2}-\d{2}$/.test(k.exchangeDate || "") ? k.exchangeDate : "") + '"></label>'
+          : "") +
         '<p class="small">' + k.members.length + " ученици · " + (k.revealedAt ? "двойките са разкрити" : drawn ? "тегленето е направено" : "още не е теглено") + "</p>",
     );
 
@@ -964,7 +986,7 @@
       }
       html += card(
         nameRowsHtml(k.members.map(function (m) { return { id: m.id, name: m.name, withCard: true, hasLikes: Boolean(m.likes) }; })) +
-          '<p class="small">„Карта“ = какво харесва ученикът. Който го изтегли, ще я види заедно с идеи за подарък до лимита.</p>',
+          '<p class="small">С бутона „Карта“ записвате какво харесва ученикът. Който го изтегли, ще види това заедно с идеи за подарък до лимита.</p>',
       );
       html += '<h2 class="section">Кой не може да тегли кого</h2>';
       html += card('<div id="exclusions">' + exclusionsHtml(k) + "</div>");
@@ -1000,6 +1022,13 @@
       back: "#/class",
       html: html,
       after: function () {
+        var dateEl = document.getElementById("class-date");
+        if (dateEl) {
+          dateEl.addEventListener("change", function () {
+            k.exchangeDate = dateEl.value || undefined;
+            commit();
+          });
+        }
         var rowsEl = document.getElementById("name-rows");
         if (rowsEl) {
           setupNameRows(rowsEl, function () {
@@ -1084,7 +1113,7 @@
     var html = card(
       '<p class="center hero-label">' + esc(me.name) + ", ти подаряваш на</p>" +
         '<p class="center match">' + esc(to.name) + "</p>" +
-        '<p class="center small">До ' + Core.formatEur(k.priceLimitEur) + (k.exchangeDate ? " · размяна: " + esc(k.exchangeDate) : "") + "</p>" +
+        '<p class="center small">До ' + Core.formatEur(k.priceLimitEur) + (k.exchangeDate ? " · размяна: " + esc(formatDate(k.exchangeDate)) : "") + "</p>" +
         (to.likes ? '<div class="likes">' + likesText(to.likes) + "</div>" : '<p class="center small">' + esc(to.name) + " не е попълнил(а) карта „Какво харесвам“.</p>"),
       "secret",
     );
@@ -1095,7 +1124,7 @@
       if (ui.secret.demo) html += notice(DEMO_NOTICE);
       ideas.forEach(function (s, i) { html += suggestionCard(s, key + ":" + i); });
     }
-    html += button("Скрий – готово съм", "secret-close", { icon: "check" });
+    html += button("Скрий – готов(а) съм", "secret-close", { icon: "check" });
     return { title: "Таен Дядо Коледа", html: html };
   }
 

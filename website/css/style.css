@@ -188,6 +188,10 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .toggle { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-weight: 600; cursor: pointer; }
 .toggle input { width: 20px; height: 20px; accent-color: var(--pine); }
 .save-to { display: block; margin-top: 12px; }
+input[type="date"] { font: 16px var(--font); color: var(--ink); padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; cursor: pointer; }
+input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+.date-edit { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; flex-wrap: wrap; }
+.date-edit input { padding: 6px 10px; }
 .custom-budget { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .custom-budget label { font-weight: 600; font-size: 14px; }
 .custom-budget input { width: 110px; font: 16px var(--font); padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; }

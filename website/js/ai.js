@@ -200,7 +200,7 @@ var AI = (function () {
 
   function currentPosition() {
     return new Promise(function (resolve, reject) {
-      if (!navigator.geolocation) return reject(new Error("Браузърът не дава местоположение. Използвайте онлайн магазините."));
+      if (!navigator.geolocation) return reject(new Error("Браузърът не поддържа местоположение. Изберете град в Настройки или използвайте онлайн магазините."));
       navigator.geolocation.getCurrentPosition(
         function (pos) { resolve(pos.coords); },
         function (err) {
@@ -245,9 +245,9 @@ var AI = (function () {
         body: new URLSearchParams({ data: query }),
       });
     } catch (e) {
-      throw new Error("Не успяхме да заредим магазините наблизо. Проверете интернета.");
+      throw new Error("Не успяхме да заредим магазините. Проверете интернета.");
     }
-    if (!res.ok) throw new Error("Не успяхме да заредим магазините наблизо. Опитайте пак след малко.");
+    if (!res.ok) throw new Error("Не успяхме да заредим магазините. Опитайте пак след малко.");
     var data = await res.json();
     var stores = [];
     (data.elements || []).forEach(function (el) {

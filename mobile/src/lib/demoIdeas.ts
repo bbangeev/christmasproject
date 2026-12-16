@@ -78,7 +78,7 @@ export const TOPICS: Topic[] = [
     stems: ["футбол", "football", "soccer"],
     label: t("футбол", "football"),
     ideas: [
-      idea(t("Фланелка на любимия му отбор", "Shirt of their favourite team"), 60, "personal", "sports", t("футболна фланелка", "football shirt")),
+      idea(t("Фланелка на любимия отбор", "Shirt of their favourite team"), 60, "personal", "sports", t("футболна фланелка", "football shirt")),
       idea(t("Качествена футболна топка", "Quality football"), 30, "fun", "sports", t("футболна топка", "football")),
     ],
   },
@@ -134,7 +134,7 @@ export const TOPICS: Topic[] = [
     label: t("четене", "reading"),
     ideas: [
       idea(t("Електронен четец", "E-reader"), 110, "practical", "electronics", t("електронен четец", "e-reader")),
-      idea(t("Книга от любимия му жанр с лично посвещение", "A book in their favourite genre with a written dedication"), 20, "personal", "books", t("книга подарък", "gift book")),
+      idea(t("Книга от любимия жанр с лично посвещение", "A book in their favourite genre with a written dedication"), 20, "personal", "books", t("книга подарък", "gift book")),
     ],
   },
   {
@@ -184,7 +184,7 @@ export const TOPICS: Topic[] = [
   {
     stems: ["кафе", "coffee", "espresso"],
     label: t("кафе", "coffee"),
-    ideas: [idea(t("Кафе на зърна от местна печена", "Specialty coffee beans from a local roaster"), 18, "personal", "coffee", t("кафе на зърна", "coffee beans"))],
+    ideas: [idea(t("Прясно изпечено кафе на зърна", "Specialty coffee beans from a local roaster"), 18, "personal", "coffee", t("кафе на зърна", "coffee beans"))],
   },
   {
     stems: ["чай$", "чайове", "tea$"],
