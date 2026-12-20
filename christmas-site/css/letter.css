@@ -1,0 +1,128 @@
+/* Писмо до Дядо Коледа: форма, пергамент, полет на плика, архив */
+
+.letter-layout { display: flex; align-items: flex-start; }
+.letter-form { width: 420px; flex-shrink: 0; margin-right: 26px; }
+.letter-side { flex: 1; min-width: 0; position: -webkit-sticky; position: sticky; top: 86px; }
+.row-fields { display: flex; margin: 0 -6px; }
+.row-fields > .field { margin-left: 6px; margin-right: 6px; }
+.f-name, .f-city { flex: 1; }
+.f-age { width: 96px; }
+.f-gender { width: 130px; }
+.mt { margin-top: 26px; }
+.nice-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); }
+.nice-value { margin-top: 6px; font-weight: 700; color: var(--gold-soft); }
+.wish-list { list-style: none; padding: 0; margin: 10px 0 0; }
+.wish-list li { display: flex; align-items: center; padding: 8px 8px 8px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; background: rgba(255, 255, 255, 0.03); }
+.wish-list li .icon { color: var(--gold); margin-right: 8px; width: 18px; height: 18px; }
+.wish-list li span { flex: 1; }
+.wish-list li button { width: 32px; height: 32px; min-height: 32px; }
+
+@media (max-width: 980px) {
+  .letter-layout { display: block; }
+  .letter-form { width: auto; margin: 0 0 22px; }
+  .letter-side { position: static; }
+}
+@media (max-width: 420px) {
+  .row-fields { display: block; margin: 0; }
+  .row-fields > .field { margin-left: 0; margin-right: 0; }
+  .f-age, .f-gender { width: auto; }
+}
+
+/* ---------- Пергамент ---------- */
+.parchment {
+  position: relative; border-radius: 6px; padding: 46px 50px; color: #3b2a17;
+  background: #f6ead0;
+  background-image:
+    radial-gradient(ellipse at 15% 10%, rgba(255, 255, 255, 0.6), transparent 40%),
+    radial-gradient(ellipse at 85% 90%, rgba(160, 110, 50, 0.22), transparent 45%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(150, 100, 40, 0.28) 100%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(120, 80, 30, 0.25);
+  min-height: 560px; overflow: hidden;
+}
+.parchment:before { content: ""; position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; border: 2px solid rgba(160, 110, 50, 0.45); border-radius: 4px; pointer-events: none; }
+.parchment-inner { position: relative; z-index: 1; font-size: 21px; line-height: 1.55; word-wrap: break-word; }
+.parchment-inner p { margin: 0 0 12px; }
+.parchment-inner .greet { font-size: 1.35em; margin-bottom: 16px; }
+.parchment-inner ul { margin: 0 0 12px; padding-left: 1.2em; }
+.parchment-inner .sign { text-align: right; margin-top: 20px; }
+.parchment-inner .date { text-align: right; font-size: .8em; opacity: .7; }
+.parchment-inner .ph { opacity: .45; }
+
+.font-hand .parchment-inner { font-family: var(--hand); font-size: 25px; line-height: 1.45; }
+.font-script .parchment-inner { font-family: "Marck", var(--hand); font-size: 24px; line-height: 1.5; }
+.font-classic .parchment-inner { font-family: var(--head); font-size: 19px; line-height: 1.65; }
+
+/* Украси по ъглите (SVG фонове, рисувани тук) */
+.parchment .corner { position: absolute; width: 90px; height: 90px; z-index: 0; pointer-events: none; }
+.parchment .corner.tl { left: 6px; top: 6px; }
+.parchment .corner.tr { right: 6px; top: 6px; -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+.parchment .corner.bl { left: 6px; bottom: 6px; -webkit-transform: scaleY(-1); transform: scaleY(-1); }
+.parchment .corner.br { right: 6px; bottom: 6px; -webkit-transform: scale(-1, -1); transform: scale(-1, -1); }
+
+.letter-actions { margin-top: 18px; }
+
+@media (max-width: 600px) {
+  .parchment { padding: 34px 26px; min-height: 420px; }
+  .font-hand .parchment-inner { font-size: 21px; }
+  .font-script .parchment-inner { font-size: 20px; }
+  .font-classic .parchment-inner { font-size: 16px; }
+  .parchment .corner { width: 60px; height: 60px; }
+}
+
+/* ---------- Полет на плика ---------- */
+.flight { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 250; background: rgba(4, 10, 25, 0.92); -webkit-animation: fadeIn .3s; animation: fadeIn .3s; }
+.flight-sky { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.pole { position: absolute; right: 8%; top: 12%; width: 130px; text-align: center; color: var(--gold-soft); font-weight: 700; }
+.pole svg { width: 120px; height: 140px; }
+.envelope { position: absolute; left: 8%; bottom: 14%; width: 120px; height: 80px; }
+.envelope svg { width: 100%; height: 100%; }
+.envelope.fly { -webkit-animation: fly 2.6s cubic-bezier(.45, .05, .4, 1) forwards; animation: fly 2.6s cubic-bezier(.45, .05, .4, 1) forwards; }
+@-webkit-keyframes fly {
+  0% { -webkit-transform: translate(0, 0) rotate(-8deg) scale(1); }
+  35% { -webkit-transform: translate(25vw, -25vh) rotate(10deg) scale(.9); }
+  70% { -webkit-transform: translate(55vw, -40vh) rotate(-6deg) scale(.6); }
+  100% { -webkit-transform: translate(76vw, -58vh) rotate(0) scale(.15); opacity: 0; }
+}
+@keyframes fly {
+  0% { transform: translate(0, 0) rotate(-8deg) scale(1); }
+  35% { transform: translate(25vw, -25vh) rotate(10deg) scale(.9); }
+  70% { transform: translate(55vw, -40vh) rotate(-6deg) scale(.6); }
+  100% { transform: translate(76vw, -58vh) rotate(0) scale(.15); opacity: 0; }
+}
+.flight-text { position: absolute; left: 0; right: 0; bottom: 6%; text-align: center; font-family: var(--head); font-size: 24px; color: var(--cream); }
+@media (max-width: 600px) {
+  .pole { right: 4%; top: 10%; width: 90px; font-size: 13px; }
+  .pole svg { width: 80px; height: 94px; }
+  .envelope { width: 90px; height: 60px; left: 6%; }
+  .flight-text { font-size: 19px; padding: 0 16px; }
+}
+
+/* ---------- Отговорът на елфа ---------- */
+.reply { background: #fbf4e4; color: #2d2012; border-radius: 12px; padding: 24px 24px 100px; margin-top: 12px; font-size: 16px; position: relative; }
+.reply-head { display: flex; align-items: center; margin-bottom: 12px; }
+.reply-head svg { width: 64px; height: 64px; margin-right: 12px; flex-shrink: 0; }
+.reply-head h3 { color: #a8242e; margin: 0; }
+.reply-head small { color: #7b6a52; display: block; font-family: var(--body); font-weight: 600; }
+.reply p { margin: 0 0 10px; }
+.reply .stamp { position: absolute; right: 16px; bottom: 14px; width: 74px; height: 74px; border: 3px solid rgba(168, 36, 46, 0.55); border-radius: 50%; color: rgba(168, 36, 46, 0.7); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 1px; -webkit-transform: rotate(-14deg); transform: rotate(-14deg); line-height: 1.2; }
+.reply .reply-sign { font-family: var(--hand); font-size: 24px; color: #a8242e; margin: 12px 0 0; }
+
+/* ---------- Архив ---------- */
+.archive-item { display: flex; align-items: center; margin-bottom: 12px; }
+.archive-item .ai-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(233, 185, 92, 0.16); color: var(--gold); display: flex; align-items: center; justify-content: center; margin-right: 14px; flex-shrink: 0; }
+.archive-item .ai-main { flex: 1; min-width: 0; }
+.archive-item h3 { margin: 0; font-size: 18px; }
+.archive-item p { margin: 0; color: var(--muted); font-size: 14px; }
+.archive-item .btn-row { flex-shrink: 0; }
+@media (max-width: 600px) {
+  .archive-item { flex-wrap: wrap; }
+  .archive-item .btn-row { width: 100%; margin-top: 8px; }
+}
+
+/* ---------- Принтиране: само пергаментът ---------- */
+@media print {
+  .letter-form, .letter-actions, .page-hero, .tabs, #tab-archive { display: none !important; }
+  .letter-layout { display: block; }
+  .letter-side { position: static; }
+  .parchment { box-shadow: none; min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

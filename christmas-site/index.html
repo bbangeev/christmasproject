@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Начало | Коледно броене</title>
+<meta name="description" content="Брояч до Коледа, адвент календар, писмо до Дядо Коледа, идеи за подаръци, традиции, рецепти и игри.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/index.css">
+</head>
+<body data-page="index">
+<main class="site-main">
+
+  <!-- Празнично поздравление: показва се само на 24 и 25 декември -->
+  <section id="greeting" class="greeting hidden" aria-live="polite">
+    <div class="wrap">
+      <div class="greeting-box">
+        <span class="eyebrow" id="greeting-eyebrow">Честито!</span>
+        <h2 id="greeting-title">Весела Коледа!</h2>
+        <p id="greeting-text">Нека този ден донесе мир, топлина и много усмивки в дома ви.</p>
+        <button class="btn btn-gold btn-sm" id="greeting-confetti"><i data-icon="sparkle"></i>Още конфети</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Голям брояч и елха -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <span class="eyebrow" id="hero-eyebrow">Коледа 2026</span>
+        <h1 id="hero-title">До Коледа остават</h1>
+        <div class="countdown" id="countdown" role="timer" aria-live="off">
+          <div class="cd-box"><b id="cd-days">0</b><span id="cd-days-l">дни</span></div>
+          <div class="cd-box"><b id="cd-hours">00</b><span>часа</span></div>
+          <div class="cd-box"><b id="cd-minutes">00</b><span>минути</span></div>
+          <div class="cd-box"><b id="cd-seconds">00</b><span>секунди</span></div>
+        </div>
+        <p class="hero-date muted" id="hero-date"></p>
+        <div class="btn-row">
+          <a class="btn" href="advent.html"><i data-icon="calendar"></i>Отвори днешното прозорче</a>
+          <a class="btn btn-ghost" href="letter.html"><i data-icon="letter"></i>Напиши писмо</a>
+        </div>
+      </div>
+      <div class="hero-tree">
+        <div id="tree" class="tree-holder" aria-label="Коледна елха, която се украсява с наближаването на Коледа"></div>
+        <p class="tree-caption" id="tree-caption"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Броячи до другите празници -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="eyebrow">Зимните празници</span><h2>И още броячи</h2></div>
+        <p>Кога идват другите празници около Коледа</p>
+      </div>
+      <div class="grid grid-3" id="holidays"></div>
+    </div>
+  </section>
+
+  <!-- Цитат на деня -->
+  <section class="section">
+    <div class="wrap">
+      <div class="quote-card">
+        <i data-icon="quote" class="icon-xl quote-icon"></i>
+        <div>
+          <span class="eyebrow">Цитат на деня</span>
+          <blockquote id="quote-text"></blockquote>
+          <cite id="quote-author"></cite>
+        </div>
+        <button class="btn btn-ghost btn-sm quote-next" id="quote-next"><i data-icon="refresh"></i>Друг цитат</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Карти към всички страници -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="eyebrow">Разгледай</span><h2>Всичко за празниците</h2></div>
+        <p>Всяка част е на отделна страница</p>
+      </div>
+      <div class="grid grid-4" id="page-cards"></div>
+    </div>
+  </section>
+
+  <!-- Моят напредък -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div><span class="eyebrow">На това устройство</span><h2>Моят напредък</h2></div>
+      </div>
+      <div class="grid grid-4 grid-keep-2" id="stats"></div>
+    </div>
+  </section>
+
+</main>
+<script src="js/common.js"></script>
+<script src="js/index.js"></script>
+</body>
+</html>

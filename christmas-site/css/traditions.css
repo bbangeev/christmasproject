@@ -1,0 +1,113 @@
+/* Традиции: обичаи, държави, времева линия, Дядо Коледа, късмети */
+
+html { scroll-behavior: smooth; }
+.section { scroll-margin-top: 80px; }
+
+/* Бързи линкове */
+.jump { display: flex; flex-wrap: wrap; margin-top: 4px; margin-bottom: 4px; }
+.jump a { display: inline-flex; align-items: center; margin: 0 8px 8px 0; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text); text-decoration: none; font-weight: 600; font-size: 14px; background: rgba(255, 255, 255, 0.03); }
+.jump a:hover { border-color: var(--gold); color: var(--text); }
+.jump a .icon { width: 16px; height: 16px; margin-right: 6px; color: var(--gold); }
+
+/* Карти с обичаи */
+.custom { cursor: pointer; display: flex; flex-direction: column; }
+.custom-top { display: flex; align-items: center; margin-bottom: 10px; }
+.custom-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-right: 14px; flex-shrink: 0; background: rgba(210, 59, 69, 0.2); color: #ff9ca3; }
+.custom-icon .icon { width: 26px; height: 26px; }
+.custom h3 { margin: 0; font-size: 20px; }
+.custom .when { font-size: 13px; color: var(--gold); font-weight: 700; }
+.custom p { color: var(--muted); font-size: 15px; margin-bottom: 12px; }
+.custom .more { color: var(--gold); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; margin-top: auto; }
+.custom .more .icon { width: 16px; height: 16px; margin-left: 4px; }
+.custom:hover { border-color: rgba(233, 185, 92, 0.5); }
+.detail h3 { color: var(--gold-soft); margin-top: 18px; }
+
+/* Държави */
+.world { display: flex; align-items: flex-start; }
+.country-list { width: 280px; flex-shrink: 0; margin-right: 22px; }
+.country-btn { display: flex; align-items: center; width: 100%; padding: 10px 12px; margin-bottom: 6px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--text); cursor: pointer; text-align: left; font-weight: 600; }
+.country-btn:hover { border-color: var(--line-strong); }
+.country-btn.active { border-color: var(--gold); background: rgba(233, 185, 92, 0.12); }
+.flag { width: 36px; height: 24px; border-radius: 4px; margin-right: 12px; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15); overflow: hidden; }
+.flag svg { width: 100%; height: 100%; display: block; }
+.country-view { flex: 1; min-width: 0; }
+.cv-head { display: flex; align-items: center; margin-bottom: 14px; }
+.cv-head .flag { width: 72px; height: 48px; margin-right: 18px; }
+.cv-head h3 { font-size: 28px; margin: 0; }
+.cv-head .greet { color: var(--gold-soft); font-style: italic; }
+.cv-facts { display: flex; flex-wrap: wrap; margin: 0 -6px 12px; }
+.cv-fact { margin: 6px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); flex: 1 1 180px; }
+.cv-fact small { display: block; color: var(--soft); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.cv-fact b { font-size: 15px; }
+.cv-list li { margin-bottom: 8px; }
+@media (max-width: 860px) {
+  .world { display: block; }
+  .country-list { width: auto; margin: 0 0 16px; display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+  .country-btn { width: auto; margin: 0 8px 0 0; white-space: nowrap; flex-shrink: 0; }
+  .cv-head .flag { width: 54px; height: 36px; }
+  .cv-head h3 { font-size: 23px; }
+}
+
+/* Времева линия */
+.timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+.timeline:before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: linear-gradient(var(--gold), rgba(233, 185, 92, 0.1)); }
+.tl-item { position: relative; width: 50%; padding: 0 36px 26px 0; }
+.tl-item:nth-child(even) { margin-left: 50%; padding: 0 0 26px 36px; }
+.tl-item:before { content: ""; position: absolute; top: 18px; right: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px rgba(233, 185, 92, 0.2); }
+.tl-item:nth-child(even):before { right: auto; left: -8px; }
+.tl-item .card-plain { padding: 16px 18px; }
+.tl-year { font-family: var(--head); font-size: 24px; color: var(--gold-soft); }
+.tl-item h3 { font-size: 18px; margin: 2px 0 6px; }
+.tl-item p { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 760px) {
+  .timeline:before { left: 8px; }
+  .tl-item, .tl-item:nth-child(even) { width: auto; margin-left: 0; padding: 0 0 18px 34px; }
+  .tl-item:before, .tl-item:nth-child(even):before { left: 0; right: auto; }
+}
+
+/* Историята на Дядо Коледа */
+.santa-story { display: flex; flex-wrap: wrap; margin: -9px; }
+.santa-step { width: calc(25% - 18px); margin: 9px; text-align: center; }
+.santa-step .ss-art { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.06); display: flex; align-items: center; justify-content: center; }
+.santa-step .ss-art svg { width: 70px; height: 70px; }
+.santa-step h3 { font-size: 18px; }
+.santa-step p { color: var(--muted); font-size: 14px; text-align: left; }
+@media (max-width: 900px) { .santa-step { width: calc(50% - 18px); } }
+@media (max-width: 520px) { .santa-step { width: calc(100% - 18px); } }
+
+/* Късмети */
+.fortune { display: flex; align-items: center; background: linear-gradient(120deg, rgba(47, 138, 97, 0.32), rgba(17, 33, 63, 0.85)); }
+.fortune-text { flex: 1; margin-right: 26px; min-width: 0; }
+.print-count { display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); }
+.print-count select { width: auto; margin-left: 8px; min-height: 40px; padding: 6px 10px; }
+.slip-wrap { width: 360px; flex-shrink: 0; -webkit-perspective: 600px; perspective: 600px; }
+.slip {
+  background: var(--cream); color: #3b2a17; border-radius: 6px; padding: 28px 24px; min-height: 150px;
+  display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--hand); font-size: 28px; line-height: 1.3;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45); position: relative; -webkit-transform: rotate(-2deg); transform: rotate(-2deg);
+}
+.slip:before, .slip:after { content: ""; position: absolute; top: 0; bottom: 0; width: 10px; background-image: radial-gradient(circle at 0 50%, transparent 5px, var(--cream) 5.5px); background-size: 10px 14px; }
+.slip:before { left: -9px; -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+.slip:after { right: -9px; }
+.slip.unroll { -webkit-animation: unroll .7s ease-out; animation: unroll .7s ease-out; }
+@-webkit-keyframes unroll { from { -webkit-transform: rotate(-2deg) rotateX(80deg) scale(.6); opacity: 0; } to { -webkit-transform: rotate(-2deg); opacity: 1; } }
+@keyframes unroll { from { transform: rotate(-2deg) rotateX(80deg) scale(.6); opacity: 0; } to { transform: rotate(-2deg); opacity: 1; } }
+@media (max-width: 860px) {
+  .fortune { display: block; }
+  .fortune-text { margin: 0 0 22px; }
+  .slip-wrap { width: auto; }
+  .slip { font-size: 24px; }
+}
+
+/* Лист с късмети: показва се само при принтиране */
+.print-sheet { display: none; }
+@media print {
+  body.printing-fortunes .site-main > *:not(.print-sheet) { display: none !important; }
+  body.printing-fortunes .print-sheet { display: flex; flex-wrap: wrap; }
+  .print-sheet div { width: 33.33%; padding: 18px 14px; border: 1px dashed #888; font-family: var(--hand); font-size: 20px; text-align: center; color: #000; }
+}
+
+/* На широк екран картите на времевата линия се застъпват, за да няма празно място */
+@media (min-width: 761px) {
+  .tl-item + .tl-item { margin-top: -54px; }
+}

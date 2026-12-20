@@ -1,0 +1,60 @@
+/* Идеи за подаръци: филтри, карти с идеи, „Направи си сам“, магазини */
+
+.filters .chips .chip { font-size: 13px; padding: 6px 11px; }
+.filters .field { margin-bottom: 18px; }
+.range-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); }
+.filters-toggle { display: none; width: 100%; margin-bottom: 12px; }
+@media (max-width: 900px) {
+  .filters-toggle { display: flex; }
+  .filters { display: none; }
+  .filters.open { display: block; }
+}
+
+.results-bar { display: flex; align-items: center; margin-bottom: 10px; }
+.search-box { flex: 1; position: relative; margin-right: 10px; }
+.search-box .icon { position: absolute; left: 13px; top: 12px; color: var(--soft); }
+.search-box .input { padding-left: 42px; }
+@media (max-width: 520px) {
+  .results-bar { display: block; }
+  .search-box { margin: 0 0 10px; }
+  .results-bar .btn { width: 100%; }
+}
+
+/* Карта с идея */
+.idea { display: flex; flex-direction: column; position: relative; }
+.idea-top { display: flex; align-items: flex-start; margin-bottom: 8px; }
+.idea-top h3 { flex: 1; font-size: 19px; margin: 0 10px 0 0; }
+.idea .price { font-family: var(--head); font-size: 22px; color: var(--gold-soft); white-space: nowrap; }
+.idea .desc { color: var(--text); margin: 6px 0 8px; font-size: 15px; }
+.idea .why { color: var(--muted); font-size: 14px; display: flex; margin-bottom: 12px; }
+.idea .why .icon { color: var(--green-light); width: 18px; height: 18px; margin: 2px 8px 0 0; }
+.idea .match { display: flex; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.idea .match .progress { flex: 1; height: 6px; margin-left: 10px; }
+.idea .match b { color: var(--green-light); margin-right: 4px; }
+.idea-actions { display: flex; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.idea-actions .shop-link { background: transparent; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 11px; margin: 4px 6px 0 0; display: inline-flex; align-items: center; }
+.idea-actions .shop-link:hover { color: var(--text); border-color: var(--line-strong); }
+.idea-actions .shop-link .icon { width: 14px; height: 14px; margin-left: 5px; }
+.fav-btn { margin-left: auto; color: var(--muted); }
+.fav-btn.on { color: var(--red); border-color: var(--red); }
+.idea.highlight { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 185, 92, 0.35), var(--shadow); }
+.more-wrap { margin-top: 20px; }
+.mt-lg { margin-top: 34px; }
+
+/* Направи си сам */
+.diy-card h3 { display: flex; align-items: center; }
+.diy-card h3 .icon { color: var(--gold); margin-right: 10px; width: 26px; height: 26px; }
+.diy-meta { margin-bottom: 10px; }
+.diy-card ol { padding-left: 1.3em; margin-bottom: 0; }
+.diy-card ol li { margin-bottom: 6px; }
+.diy-card ol li.done { color: var(--soft); text-decoration: line-through; }
+.diy-card ol li { cursor: pointer; }
+.diy-need { color: var(--muted); font-size: 14px; }
+
+/* Магазини */
+.shop-card .shop-type { margin-bottom: 8px; }
+.shop-card h3 { font-size: 19px; }
+.shop-card .where { display: flex; color: var(--gold-soft); font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.shop-card .where .icon { width: 18px; height: 18px; margin-right: 6px; }
+.shop-card p { color: var(--muted); font-size: 14px; }
+.online-links { margin-top: 12px; }

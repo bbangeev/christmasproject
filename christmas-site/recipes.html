@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Български коледни рецепти | Коледно броене</title>
+<meta name="description" content="Традиционни български рецепти за Бъдни вечер и Коледа, трапезата с нечетен брой ястия и интересни факти.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/recipes.css">
+</head>
+<body data-page="recipes">
+<main class="site-main">
+  <section class="page-hero no-print">
+    <div class="wrap">
+      <div class="page-hero-text">
+        <span class="eyebrow">Българската трапеза</span>
+        <h1>Коледни рецепти и факти</h1>
+        <p>Традиционни ястия за Бъдни вечер и Коледа, откъде идват и какво означават. Подреди постната трапеза и научи още за обичаите.</p>
+      </div>
+      <div class="page-hero-art"><i data-icon="pot"></i></div>
+    </div>
+  </section>
+
+  <section class="section no-print">
+    <div class="wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="list"><i data-icon="book"></i>Рецепти <span class="tag tag-gold" id="r-total"></span></button>
+        <button class="tab" data-tab="table"><i data-icon="candle"></i>Наредете трапезата</button>
+        <button class="tab" data-tab="facts"><i data-icon="lightbulb"></i>Знаете ли, че...</button>
+      </div>
+
+      <!-- Рецепти -->
+      <div id="tab-list">
+        <div class="r-toolbar card-plain">
+          <div class="search-box"><i data-icon="search"></i><input class="input" id="r-search" placeholder="Търси рецепта или продукт, например орехи"></div>
+          <div class="r-filters">
+            <div class="chips" id="r-cat">
+              <button class="chip active" data-v="">Всички</button>
+              <button class="chip" data-v="post">Постни</button>
+              <button class="chip" data-v="fest">Празнични</button>
+              <button class="chip" data-v="sweet">Сладки</button>
+              <button class="chip" data-v="fav"><i data-icon="heart"></i>Любими</button>
+            </div>
+            <div class="r-selects">
+              <select class="input" id="r-time" aria-label="Време">
+                <option value="">Всяко време</option><option value="30">до 30 минути</option><option value="60">до 1 час</option><option value="120">до 2 часа</option><option value="999">над 2 часа</option>
+              </select>
+              <select class="input" id="r-diff" aria-label="Трудност">
+                <option value="">Всяка трудност</option><option value="1">Лесно</option><option value="2">Средно</option><option value="3">Трудно</option>
+              </select>
+              <select class="input" id="r-region" aria-label="Регион"><option value="">Всички краища</option></select>
+            </div>
+          </div>
+        </div>
+        <p class="muted small" id="r-info"></p>
+        <div class="grid grid-3" id="r-grid"></div>
+      </div>
+
+      <!-- Трапезата -->
+      <div id="tab-table" class="hidden">
+        <div class="table-intro card">
+          <div>
+            <span class="eyebrow">Бъдни вечер</span>
+            <h2>Наредете трапезата</h2>
+            <p class="muted">Ястията трябва да са постни и нечетен брой. Избери колко да са и ще ти предложим меню.</p>
+            <div class="chips count-chips" id="t-count">
+              <button class="chip" data-v="7">7 ястия</button>
+              <button class="chip active" data-v="9">9 ястия</button>
+              <button class="chip" data-v="11">11 ястия</button>
+            </div>
+            <p class="count-meaning" id="t-meaning"></p>
+            <div class="btn-row">
+              <button class="btn btn-gold" id="t-shuffle"><i data-icon="shuffle"></i>Друго меню</button>
+              <button class="btn btn-ghost" id="t-tasks"><i data-icon="checklist"></i>Добави в подготовката</button>
+              <button class="btn btn-ghost" id="t-print"><i data-icon="print"></i>Принтирай менюто</button>
+            </div>
+          </div>
+          <div class="table-art" id="t-art"></div>
+        </div>
+        <div class="grid grid-3" id="t-menu"></div>
+      </div>
+
+      <!-- Факти -->
+      <div id="tab-facts" class="hidden">
+        <div class="facts-bar">
+          <div class="chips" id="f-topic"></div>
+          <div class="facts-actions">
+            <select class="input" id="f-sort" aria-label="Подреждане"><option value="topic">По тема</option><option value="random">Разбъркани</option></select>
+            <button class="btn btn-gold" id="f-random"><i data-icon="dice"></i>Случаен факт</button>
+          </div>
+        </div>
+        <p class="muted small" id="f-info"></p>
+        <div class="facts-grid" id="f-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Тук се слага съдържанието за принтиране -->
+  <div id="print-area" class="print-area"></div>
+</main>
+
+<!-- Работещи таймери -->
+<div class="timers no-print" id="timers" aria-live="polite"></div>
+
+<script src="js/common.js"></script>
+<script src="js/data/recipes-data.js"></script>
+<script src="js/recipes.js"></script>
+</body>
+</html>

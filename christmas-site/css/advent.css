@@ -1,0 +1,99 @@
+/* Адвент календар: дъска с 24 прозорчета с врати, които се отварят в 3D */
+
+.advent-bar { display: flex; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+.advent-progress { flex: 1; min-width: 240px; margin-right: 24px; }
+.advent-progress .progress { margin-top: 8px; }
+.advent-legend { display: flex; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-right: 18px; }
+.advent-legend span { margin-right: 14px; display: inline-flex; align-items: center; }
+.dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+.dot-open { background: var(--green); }
+.dot-ready { background: var(--gold); }
+.dot-locked { background: #3a4a6b; }
+@media (max-width: 700px) {
+  .advent-progress { margin: 0 0 12px; width: 100%; }
+  .advent-legend { margin-bottom: 12px; }
+}
+
+/* Дъската: къщичка с покрив от звезди */
+.advent-board {
+  display: flex; flex-wrap: wrap; margin: -7px; padding: 0;
+}
+.door-wrap {
+  width: calc(16.666% - 14px); margin: 7px; height: 150px;
+  -webkit-perspective: 700px; perspective: 700px; position: relative;
+}
+.door-wrap.wide { width: calc(33.333% - 14px); }
+@media (max-width: 1000px) {
+  .door-wrap, .door-wrap.wide { width: calc(25% - 14px); }
+}
+@media (max-width: 640px) {
+  .door-wrap { width: calc(33.333% - 10px); margin: 5px; height: 118px; }
+  .door-wrap.wide { width: calc(33.333% - 10px); }
+  .advent-board { margin: -5px; }
+}
+
+/* Вътрешността, която се вижда след отваряне */
+.door-inside {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, #2a4a7c, #0e1c38); border: 1px solid var(--line);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 10px;
+  color: var(--gold-soft); font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.door-inside .icon { width: 34px; height: 34px; margin-bottom: 6px; color: var(--gold); }
+
+/* Самата врата */
+.door {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 14px; border: 0; padding: 0; cursor: pointer;
+  -webkit-transform-origin: left center; transform-origin: left center;
+  -webkit-transition: -webkit-transform .8s cubic-bezier(.3, .7, .3, 1), box-shadow .3s; transition: transform .8s cubic-bezier(.3, .7, .3, 1), box-shadow .3s;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center; color: #fff; overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); z-index: 2;
+}
+.door:before {
+  content: ""; position: absolute; left: 7px; top: 7px; right: 7px; bottom: 7px; border-radius: 9px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.35);
+}
+.door:after {
+  content: ""; position: absolute; right: 12px; top: 50%; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: var(--gold);
+}
+.door .num { font-family: var(--head); font-size: 46px; font-weight: 700; line-height: 1; position: relative; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); }
+.door .door-deco { position: absolute; left: 14px; top: 12px; opacity: .45; }
+.door .door-deco .icon { width: 18px; height: 18px; }
+.door:hover { box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); }
+.c0 { background: linear-gradient(145deg, #d23b45, #a8242e); }
+.c1 { background: linear-gradient(145deg, #2f8a61, #1f6b4a); }
+.c2 { background: linear-gradient(145deg, #3a5da8, #26447f); }
+.c3 { background: linear-gradient(145deg, #c79a3e, #9e7525); }
+.c4 { background: linear-gradient(145deg, #8c3b67, #6a2a4d); }
+
+/* Отворена врата */
+.door-wrap.open .door { -webkit-transform: rotateY(-108deg); transform: rotateY(-108deg); box-shadow: none; pointer-events: none; }
+.door-wrap.open .door-inside { border-color: rgba(47, 138, 97, 0.6); }
+
+/* Заключена врата */
+.door-wrap.locked .door { -webkit-filter: saturate(.25) brightness(.7); filter: saturate(.25) brightness(.7); cursor: not-allowed; }
+.door-wrap.locked .door .lock { position: absolute; right: 10px; bottom: 8px; opacity: .8; }
+.door-wrap.locked .door .lock .icon { width: 16px; height: 16px; }
+.door-wrap.ready .door { box-shadow: 0 0 0 3px var(--gold), 0 10px 28px rgba(233, 185, 92, 0.35); }
+
+.shake { -webkit-animation: shake .45s; animation: shake .45s; }
+@-webkit-keyframes shake { 0%, 100% { -webkit-transform: none; } 25% { -webkit-transform: translateX(-6px); } 50% { -webkit-transform: translateX(6px); } 75% { -webkit-transform: translateX(-3px); } }
+@keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
+
+@media (max-width: 640px) {
+  .door .num { font-size: 34px; }
+  .door-inside .icon { width: 26px; height: 26px; }
+  .door-inside { font-size: 11px; }
+}
+
+/* Изненадата в прозореца */
+.surprise-head { display: flex; align-items: center; margin-bottom: 14px; padding-right: 40px; }
+.surprise-badge { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-right: 14px; flex-shrink: 0; color: #fff; }
+.surprise-badge .icon { width: 28px; height: 28px; }
+.surprise-head h2 { margin: 0; font-size: 26px; }
+.surprise-body { font-size: 17px; }
+.surprise-body ol { padding-left: 1.4em; }
+.surprise-body li { margin-bottom: 6px; }
+.answer-box { margin-top: 14px; padding: 14px; border-radius: 12px; background: rgba(233, 185, 92, 0.12); border: 1px dashed var(--gold); font-weight: 700; font-size: 18px; color: var(--gold-soft); }
+.joke-line { margin-bottom: 6px; }

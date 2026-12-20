@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Игри | Коледно броене</title>
+<meta name="description" content="Коледен тест, намери двойките, украси елхата, хвани подаръка и коледна бесеница.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/games.css">
+</head>
+<body data-page="games">
+<main class="site-main">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="page-hero-text">
+        <span class="eyebrow">5 игри и рекорди</span>
+        <h1>Коледни игри</h1>
+        <p>Провери колко знаеш за Коледа, тренирай паметта, украси своя елха и събери подаръците преди да паднат.</p>
+      </div>
+      <div class="page-hero-art"><i data-icon="star"></i></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="game-tabs" id="game-tabs" role="tablist">
+        <button class="game-tab active" data-game="quiz"><i data-icon="question"></i><span>Коледен тест</span></button>
+        <button class="game-tab" data-game="memory"><i data-icon="puzzle"></i><span>Намери двойките</span></button>
+        <button class="game-tab" data-game="tree"><i data-icon="tree"></i><span>Украси елхата</span></button>
+        <button class="game-tab" data-game="catch"><i data-icon="gift"></i><span>Хвани подаръка</span></button>
+        <button class="game-tab" data-game="hangman"><i data-icon="snow"></i><span>Бесеница</span></button>
+        <button class="game-tab" data-game="records"><i data-icon="trophy"></i><span>Рекорди</span></button>
+      </div>
+
+      <!-- Коледен тест -->
+      <div class="game card" id="game-quiz">
+        <div id="quiz-start" class="game-start">
+          <h2>Коледен тест</h2>
+          <p class="muted">10 въпроса от избраното ниво. Лесните носят 10 точки, средните 20, а трудните 30. Бърз отговор носи бонус.</p>
+          <div class="level-pick">
+            <button class="level" data-level="easy"><b>Лесно</b><span>Знания за начинаещи</span></button>
+            <button class="level" data-level="medium"><b>Средно</b><span>Обичаи и светът</span></button>
+            <button class="level" data-level="hard"><b>Трудно</b><span>За истински познавачи</span></button>
+          </div>
+        </div>
+        <div id="quiz-play" class="hidden">
+          <div class="quiz-top"><span id="quiz-progress"></span><span class="spacer"></span><span class="quiz-score">Точки: <b id="quiz-score">0</b></span></div>
+          <div class="progress"><span id="quiz-bar"></span></div>
+          <h3 class="quiz-q" id="quiz-q"></h3>
+          <div class="quiz-answers" id="quiz-answers"></div>
+          <p class="quiz-explain hidden" id="quiz-explain"></p>
+          <button class="btn btn-gold hidden" id="quiz-next">Следващ въпрос<i data-icon="chevronRight"></i></button>
+        </div>
+        <div id="quiz-end" class="hidden game-start"></div>
+      </div>
+
+      <!-- Намери двойките -->
+      <div class="game card hidden" id="game-memory">
+        <div class="game-bar">
+          <div class="chips" id="mem-level">
+            <button class="chip active" data-v="easy">Лесно (6 двойки)</button>
+            <button class="chip" data-v="medium">Средно (8 двойки)</button>
+            <button class="chip" data-v="hard">Трудно (12 двойки)</button>
+          </div>
+          <div class="game-stats"><span>Време <b id="mem-time">0:00</b></span><span>Ходове <b id="mem-moves">0</b></span>
+            <button class="btn btn-ghost btn-sm" id="mem-restart"><i data-icon="refresh"></i>Нова игра</button></div>
+        </div>
+        <div class="mem-board" id="mem-board"></div>
+      </div>
+
+      <!-- Украси елхата -->
+      <div class="game card hidden" id="game-tree">
+        <div class="game-bar">
+          <p class="muted tree-help">Хвани играчка от списъка и я пусни върху елхата. Можеш да местиш играчките. Изнеси играчка извън елхата, за да я махнеш.</p>
+          <div class="btn-row">
+            <button class="btn btn-gold btn-sm" id="tree-save"><i data-icon="download"></i>Запази като картинка</button>
+            <button class="btn btn-ghost btn-sm" id="tree-clear"><i data-icon="trash"></i>Изчисти</button>
+          </div>
+        </div>
+        <div class="tree-layout">
+          <div class="tree-stage">
+            <canvas id="tree-canvas" width="640" height="640" aria-label="Елха за украсяване"></canvas>
+          </div>
+          <div class="palette-box">
+            <span class="label">Играчки</span>
+            <div class="palette" id="palette"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Хвани подаръка -->
+      <div class="game card hidden" id="game-catch">
+        <div class="game-bar">
+          <p class="muted">Движи шейната с мишката, с пръст или със стрелките. Хващай подаръците и бягай от въглените. Имаш три живота.</p>
+          <div class="game-stats"><span>Точки <b id="catch-score">0</b></span><span>Животи <b id="catch-lives">3</b></span><span>Рекорд <b id="catch-best">0</b></span></div>
+        </div>
+        <div class="catch-stage">
+          <canvas id="catch-canvas" width="800" height="500" aria-label="Игра хвани подаръка"></canvas>
+          <div class="catch-overlay" id="catch-overlay">
+            <h2 id="catch-title">Хвани подаръка</h2>
+            <p id="catch-text">Събери колкото можеш повече подаръци.</p>
+            <button class="btn btn-gold" id="catch-start"><i data-icon="play"></i>Започни</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Бесеница -->
+      <div class="game card hidden" id="game-hangman">
+        <div class="game-bar">
+          <div class="chips" id="hm-topic"></div>
+          <div class="game-stats"><span>Серия победи <b id="hm-streak">0</b></span><span>Рекорд <b id="hm-best">0</b></span></div>
+        </div>
+        <div class="hm-layout">
+          <div class="hm-art" id="hm-art"></div>
+          <div class="hm-main">
+            <p class="muted" id="hm-info"></p>
+            <div class="hm-word" id="hm-word"></div>
+            <div class="hm-keys" id="hm-keys"></div>
+            <div class="btn-row hm-actions"><button class="btn btn-ghost btn-sm" id="hm-new"><i data-icon="refresh"></i>Нова дума</button><button class="btn btn-ghost btn-sm" id="hm-hint"><i data-icon="lightbulb"></i>Подсказка</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Рекорди -->
+      <div class="game card hidden" id="game-records">
+        <div class="section-head"><div><h2>Таблица с рекорди</h2><p>Най-добрите ти резултати на това устройство</p></div>
+          <button class="btn btn-ghost btn-sm" id="rec-reset"><i data-icon="trash"></i>Изчисти рекордите</button></div>
+        <div class="records" id="records"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/data/games-data.js"></script>
+<script src="js/games.js"></script>
+</body>
+</html>
