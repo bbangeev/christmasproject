@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Идеи за подаръци | Коледно броене</title>
+<meta name="description" content="Над 150 идеи за подаръци, подредени по човек, възраст, интереси и бюджет, с магазини във Варна.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/gifts.css">
+</head>
+<body data-page="gifts">
+<main class="site-main">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="page-hero-text">
+        <span class="eyebrow">Над 150 идеи</span>
+        <h1>Идеи за подаръци</h1>
+        <p>Кажи за кого търсиш, на колко години е, какво обича и колко искаш да дадеш. Ще подредим идеите по това колко пасват.</p>
+      </div>
+      <div class="page-hero-art"><i data-icon="gift"></i></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="ideas"><i data-icon="sparkle"></i>Идеи</button>
+        <button class="tab" data-tab="favs"><i data-icon="heart"></i>Любими <span class="tag tag-gold" id="fav-count">0</span></button>
+        <button class="tab" data-tab="diy"><i data-icon="hand"></i>Направи си сам</button>
+        <button class="tab" data-tab="shops"><i data-icon="pin"></i>Магазини във Варна</button>
+      </div>
+
+      <!-- Идеи с филтри -->
+      <div id="tab-ideas" class="split">
+        <aside class="side">
+          <button class="btn btn-ghost filters-toggle" id="filters-toggle"><i data-icon="filter"></i>Филтри</button>
+          <div class="card filters" id="filters">
+            <div class="field"><span class="label">За кого</span><div class="chips" id="f-who"></div></div>
+            <div class="field"><label for="f-age">Възраст</label>
+              <select class="input" id="f-age"><option value="">Без значение</option></select></div>
+            <div class="field"><span class="label">Пол</span>
+              <div class="chips" id="f-gender">
+                <button class="chip active" data-v="">Без значение</button>
+                <button class="chip" data-v="m">Мъж/момче</button>
+                <button class="chip" data-v="f">Жена/момиче</button>
+              </div></div>
+            <div class="field"><span class="label">Интереси</span><div class="chips" id="f-int"></div></div>
+            <div class="field"><label for="f-budget">Бюджет: до <b id="budget-out">50 €</b></label>
+              <input type="range" id="f-budget" min="5" max="200" step="5" value="50">
+              <div class="range-scale"><span>5 €</span><span>200 € и повече</span></div></div>
+            <div class="field"><span class="label">Вид подарък</span>
+              <div class="chips" id="f-kind">
+                <button class="chip active" data-v="b">Купен</button>
+                <button class="chip active" data-v="d">Направен на ръка</button>
+                <button class="chip active" data-v="e">Преживяване</button>
+              </div></div>
+            <button class="btn btn-ghost btn-sm" id="f-reset"><i data-icon="refresh"></i>Изчисти филтрите</button>
+          </div>
+        </aside>
+        <div class="main">
+          <div class="results-bar">
+            <div class="search-box"><i data-icon="search"></i><input class="input" id="f-search" placeholder="Търси идея, например книга или шал"></div>
+            <button class="btn btn-gold" id="surprise"><i data-icon="dice"></i>Изненадай ме</button>
+          </div>
+          <p class="muted small" id="results-info"></p>
+          <div class="grid grid-2" id="results"></div>
+          <div class="center more-wrap"><button class="btn btn-ghost hidden" id="more">Покажи още</button></div>
+        </div>
+      </div>
+
+      <!-- Любими -->
+      <div id="tab-favs" class="hidden">
+        <div class="grid grid-3" id="favs"></div>
+      </div>
+
+      <!-- Направи си сам -->
+      <div id="tab-diy" class="hidden">
+        <p class="muted">Най-скъпите подаръци често са най-евтините. Ето идеи, които можеш да направиш сам, с подробни стъпки.</p>
+        <div class="grid grid-2" id="diy"></div>
+      </div>
+
+      <!-- Магазини -->
+      <div id="tab-shops" class="hidden">
+        <h2>Къде да пазаруваш във Варна</h2>
+        <p class="muted">Молове, търговски улици и коледният базар. Натисни „Карта“, за да отвориш мястото в картите.</p>
+        <div class="grid grid-3" id="shops"></div>
+        <h2 class="mt-lg">Търси онлайн</h2>
+        <p class="muted">Напиши какво търсиш и отвори търсенето направо в българските онлайн магазини.</p>
+        <div class="card online-search">
+          <div class="inline-form"><input class="input" id="online-q" placeholder="Например: укулеле"></div>
+          <div class="btn-row online-links" id="online-links"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/data/gifts-data.js"></script>
+<script src="js/gifts.js"></script>
+</body>
+</html>

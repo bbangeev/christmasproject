@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Писмо до Дядо Коледа | Коледно броене</title>
+<meta name="description" content="Напиши писмо до Дядо Коледа, изпрати го към Северния полюс и получи отговор от елф.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/letter.css">
+</head>
+<body data-page="letter">
+<main class="site-main">
+  <section class="page-hero no-print">
+    <div class="wrap">
+      <div class="page-hero-text">
+        <span class="eyebrow">До Северния полюс</span>
+        <h1>Писмо до Дядо Коледа</h1>
+        <p>Попълни писмото, избери как да изглежда и го изпрати. Елфите отговарят на всяко писмо, като четат внимателно какво си написал.</p>
+      </div>
+      <div class="page-hero-art"><i data-icon="letter"></i></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="tabs no-print" role="tablist">
+        <button class="tab active" data-tab="write" role="tab"><i data-icon="edit"></i>Напиши писмо</button>
+        <button class="tab" data-tab="archive" role="tab"><i data-icon="archive"></i>Изпратени писма <span class="tag tag-gold" id="archive-count">0</span></button>
+      </div>
+
+      <!-- Писане -->
+      <div id="tab-write" class="letter-layout">
+        <form class="card letter-form no-print" id="letter-form" autocomplete="off">
+          <h3>Твоето писмо</h3>
+          <div class="row-fields">
+            <div class="field f-name"><label for="f-name">Име</label><input class="input" id="f-name" maxlength="40" placeholder="Например Мария"></div>
+            <div class="field f-age"><label for="f-age">Възраст</label><input class="input" id="f-age" type="number" min="1" max="120" placeholder="10"></div>
+          </div>
+          <div class="row-fields">
+            <div class="field f-city"><label for="f-city">Град</label><input class="input" id="f-city" maxlength="40" placeholder="Варна"></div>
+            <div class="field f-gender"><label for="f-gender">Пиша като</label>
+              <select class="input" id="f-gender"><option value="m">момче</option><option value="f">момиче</option></select></div>
+          </div>
+          <div class="field">
+            <label for="f-nice">Тази година бях...</label>
+            <input type="range" id="f-nice" min="0" max="4" step="1" value="3">
+            <div class="nice-scale"><span>палав</span><span>много добър</span></div>
+            <div class="nice-value" id="nice-value"></div>
+          </div>
+          <div class="field"><label for="f-done">Какво постигнах тази година</label>
+            <textarea class="input" id="f-done" maxlength="500" placeholder="Научих се да карам колело, получих отличен по математика..."></textarea></div>
+          <div class="field">
+            <label for="wish-input">Моите желания</label>
+            <div class="inline-form"><input class="input" id="wish-input" maxlength="60" placeholder="Напиши желание и натисни Добави">
+              <button type="button" class="btn btn-green" id="wish-add"><i data-icon="plus"></i>Добави</button></div>
+            <ul class="wish-list" id="wish-list"></ul>
+          </div>
+          <div class="field"><label for="f-others">Какво пожелавам на другите</label>
+            <textarea class="input" id="f-others" maxlength="300" placeholder="Здраве за баба и дядо, мир по света..."></textarea></div>
+
+          <h3 class="mt">Как да изглежда</h3>
+          <div class="field"><span class="label">Шрифт</span>
+            <div class="chips" id="font-chips">
+              <button type="button" class="chip active" data-font="hand">Ръкописен</button>
+              <button type="button" class="chip" data-font="script">Калиграфски</button>
+              <button type="button" class="chip" data-font="classic">Класически</button>
+            </div></div>
+          <div class="field"><span class="label">Украса</span>
+            <div class="chips" id="deco-chips">
+              <button type="button" class="chip active" data-deco="holly">Зеленика</button>
+              <button type="button" class="chip" data-deco="snow">Снежинки</button>
+              <button type="button" class="chip" data-deco="stars">Звезди</button>
+              <button type="button" class="chip" data-deco="none">Без украса</button>
+            </div></div>
+          <p class="hint">Писмото се запазва автоматично, докато пишеш.</p>
+        </form>
+
+        <div class="letter-side">
+          <div class="parchment deco-holly font-hand" id="parchment">
+            <div class="parchment-inner" id="letter-preview"></div>
+          </div>
+          <div class="btn-row letter-actions no-print">
+            <button class="btn btn-gold" id="btn-send"><i data-icon="send"></i>Изпрати</button>
+            <button class="btn btn-ghost" id="btn-image"><i data-icon="image"></i>Изтегли като картинка</button>
+            <button class="btn btn-ghost" id="btn-print"><i data-icon="print"></i>Принтирай</button>
+            <button class="btn btn-ghost" id="btn-clear"><i data-icon="trash"></i>Изчисти</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Архив -->
+      <div id="tab-archive" class="hidden">
+        <div id="archive-list"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Анимация на изпращането -->
+<div class="flight hidden" id="flight" aria-hidden="true">
+  <div class="flight-sky">
+    <div class="pole">
+      <svg viewBox="0 0 120 140"><path d="M10 120 L60 70 L110 120 Z" fill="#e8eef8"/><rect x="56" y="20" width="8" height="100" fill="#d23b45"/><rect x="56" y="30" width="8" height="8" fill="#fff"/><rect x="56" y="50" width="8" height="8" fill="#fff"/><rect x="56" y="70" width="8" height="8" fill="#fff"/><circle cx="60" cy="18" r="8" fill="#e9b95c"/><rect x="0" y="118" width="120" height="22" rx="6" fill="#f5f8ff"/></svg>
+      <span>Северен полюс</span>
+    </div>
+    <div class="envelope" id="envelope">
+      <svg viewBox="0 0 120 80"><rect x="2" y="2" width="116" height="76" rx="6" fill="#fbf4e4" stroke="#c9a24a" stroke-width="3"/><path d="M4 6 L60 46 L116 6" fill="none" stroke="#c9a24a" stroke-width="3"/><circle cx="60" cy="46" r="10" fill="#d23b45"/><path d="M55 46h10M60 41v10" stroke="#fbf4e4" stroke-width="2"/></svg>
+    </div>
+    <p class="flight-text" id="flight-text">Писмото лети към Северния полюс...</p>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/letter.js"></script>
+</body>
+</html>

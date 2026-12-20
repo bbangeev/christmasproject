@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Традиции | Коледно броене</title>
+<meta name="description" content="Български коледни обичаи, традиции по света, история на Коледа и генератор на късмети за баницата.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/traditions.css">
+</head>
+<body data-page="traditions">
+<main class="site-main">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="page-hero-text">
+        <span class="eyebrow">Обичаи и история</span>
+        <h1>Коледни традиции</h1>
+        <p>Как празнуваме Коледа в България, какво правят хората по света, откъде идва Дядо Коледа и какво пише в късмета ти тази година.</p>
+      </div>
+      <div class="page-hero-art"><i data-icon="globe"></i></div>
+    </div>
+  </section>
+
+  <nav class="wrap jump no-print" aria-label="Към раздел">
+    <a href="#bg"><i data-icon="candle"></i>Български обичаи</a>
+    <a href="#world"><i data-icon="globe"></i>По света</a>
+    <a href="#timeline"><i data-icon="clock"></i>През вековете</a>
+    <a href="#santa"><i data-icon="hat"></i>Дядо Коледа</a>
+    <a href="#fortune"><i data-icon="sparkle"></i>Късмети</a>
+  </nav>
+
+  <section class="section" id="bg">
+    <div class="wrap">
+      <div class="section-head"><div><span class="eyebrow">България</span><h2>Български коледни обичаи</h2></div><p>Натисни карта, за да прочетеш историята и значението</p></div>
+      <div class="grid grid-3" id="customs"></div>
+    </div>
+  </section>
+
+  <section class="section" id="world">
+    <div class="wrap">
+      <div class="section-head"><div><span class="eyebrow">12 държави</span><h2>Коледа по света</h2></div><p>Избери държава</p></div>
+      <div class="world">
+        <div class="country-list" id="country-list" role="tablist"></div>
+        <div class="card country-view" id="country-view" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <div class="section-head"><div><span class="eyebrow">От IV век до днес</span><h2>Коледа през вековете</h2></div></div>
+      <ol class="timeline" id="timeline-list"></ol>
+    </div>
+  </section>
+
+  <section class="section" id="santa">
+    <div class="wrap">
+      <div class="section-head"><div><span class="eyebrow">Кой е той</span><h2>Историята на Дядо Коледа</h2></div></div>
+      <div class="santa-story" id="santa-story"></div>
+    </div>
+  </section>
+
+  <section class="section" id="fortune">
+    <div class="wrap">
+      <div class="fortune card">
+        <div class="fortune-text">
+          <span class="eyebrow">За баницата</span>
+          <h2>Генератор на късмети</h2>
+          <p class="muted">Натисни бутона и виж какво ти носи новата година. Можеш да принтираш цял лист с късмети, да ги изрежеш, да ги навиеш в станиол и да ги сложиш в баницата.</p>
+          <div class="btn-row">
+            <button class="btn btn-gold" id="draw-fortune"><i data-icon="sparkle"></i>Изтегли късмет</button>
+            <label class="print-count">Брой за принтиране
+              <select class="input" id="fortune-count"><option>8</option><option selected>12</option><option>16</option><option>24</option></select></label>
+            <button class="btn btn-ghost" id="print-fortunes"><i data-icon="print"></i>Принтирай късмети</button>
+          </div>
+        </div>
+        <div class="slip-wrap">
+          <div class="slip" id="slip"><span id="slip-text">Тук ще се появи късметът ти</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Лист за принтиране на късмети -->
+  <div class="print-sheet" id="print-sheet"></div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/traditions.js"></script>
+</body>
+</html>

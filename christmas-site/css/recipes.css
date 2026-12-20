@@ -1,0 +1,123 @@
+/* Рецепти: филтри, карти, рецепта с порции и таймери, трапезата, факти */
+
+.r-toolbar { margin-bottom: 14px; }
+.search-box { position: relative; margin-bottom: 12px; }
+.search-box .icon { position: absolute; left: 13px; top: 12px; color: var(--soft); }
+.search-box .input { padding-left: 42px; }
+.r-filters { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.r-selects { display: flex; margin: 6px -4px 0; }
+.r-selects .input { margin: 0 4px; width: auto; min-width: 150px; }
+@media (max-width: 760px) {
+  .r-selects { width: 100%; flex-wrap: wrap; }
+  .r-selects .input { flex: 1 1 140px; margin-bottom: 8px; }
+}
+
+/* Карта на рецепта */
+.recipe-card { padding: 0; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; -webkit-transition: transform .2s, border-color .2s; transition: transform .2s, border-color .2s; }
+.recipe-card:hover { -webkit-transform: translateY(-3px); transform: translateY(-3px); border-color: rgba(233, 185, 92, 0.5); }
+.rc-art { height: 120px; display: flex; align-items: center; justify-content: center; position: relative; }
+.rc-art svg { width: 92px; height: 92px; }
+.rc-art.post { background: linear-gradient(135deg, #2b5b46, #1b3d30); }
+.rc-art.fest { background: linear-gradient(135deg, #8e2a33, #5e1a22); }
+.rc-art.sweet { background: linear-gradient(135deg, #9b7433, #6b4e1f); }
+.rc-fav { position: absolute; right: 10px; top: 10px; color: #fff; }
+.rc-fav.on { color: #ff6b75; }
+.rc-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+.rc-body h3 { font-size: 19px; margin-bottom: 6px; }
+.rc-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+.rc-meta { display: flex; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-top: auto; }
+.rc-meta span { display: inline-flex; align-items: center; margin-right: 12px; }
+.rc-meta .icon { width: 16px; height: 16px; margin-right: 4px; color: var(--gold); }
+.diff-dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); margin-right: 3px; }
+.diff-dots i.on { background: var(--gold); }
+
+/* Рецептата в прозорец */
+.recipe-view h2 { margin-bottom: 6px; padding-right: 44px; }
+.rv-tags { margin-bottom: 14px; }
+.rv-story { display: flex; margin: 0 -8px 16px; }
+.rv-story > div { flex: 1; margin: 0 8px; padding: 14px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 15px; }
+.rv-story h4 { color: var(--gold-soft); margin: 0 0 6px; display: flex; align-items: center; }
+.rv-story h4 .icon { width: 18px; height: 18px; margin-right: 6px; }
+.rv-story p { margin: 0; color: var(--text); }
+.rv-cols { display: flex; align-items: flex-start; }
+.rv-ing { width: 300px; flex-shrink: 0; margin-right: 24px; }
+.rv-steps { flex: 1; min-width: 0; }
+.servings { display: flex; align-items: center; margin-bottom: 12px; padding: 8px 10px; border-radius: 12px; background: rgba(233, 185, 92, 0.1); }
+.servings b { font-size: 20px; min-width: 38px; text-align: center; font-family: var(--head); }
+.servings span { flex: 1; font-weight: 700; font-size: 14px; }
+.ing-list { list-style: none; padding: 0; margin: 0; }
+.ing-list li { display: flex; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+.ing-list li b { min-width: 86px; color: var(--gold-soft); font-weight: 700; margin-right: 8px; }
+.step-list { list-style: none; padding: 0; margin: 0; counter-reset: st; }
+.step-list li { display: flex; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.step-list li label { display: flex; align-items: flex-start; flex: 1; cursor: pointer; }
+.step-list li input { margin: 3px 10px 0 0; flex-shrink: 0; }
+.step-list li .st-num { font-weight: 800; color: var(--gold); margin-right: 6px; }
+.step-list li.done label { color: var(--soft); text-decoration: line-through; }
+.step-list .btn { margin-left: 10px; flex-shrink: 0; }
+.rv-actions { margin-top: 18px; }
+@media (max-width: 760px) {
+  .rv-story { display: block; margin: 0 0 14px; }
+  .rv-story > div { margin: 0 0 8px; }
+  .rv-cols { display: block; }
+  .rv-ing { width: auto; margin: 0 0 18px; }
+}
+
+/* Таймери */
+.timers { position: fixed; right: 16px; bottom: 16px; z-index: 320; width: 260px; }
+.timer { display: flex; align-items: center; background: var(--cream); color: var(--night-900); border-radius: 14px; padding: 10px 12px; margin-top: 8px; box-shadow: var(--shadow); -webkit-animation: toastIn .3s; animation: toastIn .3s; }
+.timer .icon { color: var(--red); margin-right: 8px; }
+.timer .t-main { flex: 1; min-width: 0; }
+.timer .t-name { font-size: 12px; font-weight: 700; color: #5b4b33; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timer .t-time { font-family: var(--head); font-size: 24px; line-height: 1.1; }
+.timer.ring { background: var(--gold); -webkit-animation: shake .5s infinite; animation: shake .5s infinite; }
+.timer button { background: none; border: 0; cursor: pointer; color: var(--night-900); padding: 6px; }
+@-webkit-keyframes shake { 0%, 100% { -webkit-transform: none; } 25% { -webkit-transform: rotate(-2deg); } 75% { -webkit-transform: rotate(2deg); } }
+@keyframes shake { 0%, 100% { transform: none; } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+@media (max-width: 520px) { .timers { left: 12px; right: 12px; width: auto; bottom: 12px; } }
+
+/* Трапезата */
+.table-intro { display: flex; align-items: center; margin-bottom: 22px; background: linear-gradient(120deg, rgba(210, 59, 69, 0.3), rgba(17, 33, 63, 0.85)); }
+.table-intro > div:first-child { flex: 1; min-width: 0; }
+.count-chips { margin: 12px -4px; }
+.count-chips .chip { font-size: 16px; padding: 9px 18px; }
+.count-meaning { color: var(--gold-soft); font-weight: 600; }
+.table-art { width: 300px; height: 300px; flex-shrink: 0; margin-left: 20px; }
+.table-art svg { width: 100%; height: 100%; }
+.dish { display: flex; align-items: flex-start; }
+.dish-num { width: 38px; height: 38px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 700; margin-right: 12px; flex-shrink: 0; }
+.dish h3 { font-size: 17px; margin: 0 0 4px; }
+.dish p { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.dish .link-btn { background: none; border: 0; padding: 0; color: var(--gold); font-weight: 700; cursor: pointer; font-size: 14px; }
+@media (max-width: 860px) {
+  .table-intro { display: block; }
+  .table-art { width: 240px; height: 240px; margin: 20px auto 0; }
+}
+
+/* Факти */
+.facts-bar { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+.facts-bar .chips { flex: 1; margin-right: 14px; }
+.facts-actions { display: flex; align-items: center; }
+.facts-actions .input { width: auto; margin-right: 8px; }
+@media (max-width: 700px) {
+  .facts-bar .chips { margin: 0 0 12px; }
+  .facts-actions { width: 100%; }
+  .facts-actions .input { flex: 1; }
+}
+.facts-grid { -webkit-column-count: 3; column-count: 3; -webkit-column-gap: 18px; column-gap: 18px; }
+.fact { display: inline-block; width: 100%; margin-bottom: 18px; -webkit-column-break-inside: avoid; break-inside: avoid; position: relative; padding-top: 18px; }
+.fact .f-num { position: absolute; right: 16px; top: 12px; font-family: var(--head); font-size: 30px; color: rgba(233, 185, 92, 0.25); }
+.fact p { margin: 8px 0 0; font-size: 15px; }
+.fact.highlight { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(233, 185, 92, 0.35); }
+@media (max-width: 1000px) { .facts-grid { -webkit-column-count: 2; column-count: 2; } }
+@media (max-width: 620px) { .facts-grid { -webkit-column-count: 1; column-count: 1; } }
+
+/* Принтиране на рецепта или меню */
+.print-area { display: none; }
+@media print {
+  body.printing .site-main > *:not(.print-area), body.printing .modal-back, body.printing .timers { display: none !important; }
+  body.printing .print-area { display: block; color: #000; font-family: var(--body); padding: 10px; }
+  .print-area h1 { font-size: 26px; }
+  .print-area h2 { font-size: 18px; margin-top: 16px; }
+  .print-area li { margin-bottom: 4px; }
+}

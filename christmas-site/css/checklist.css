@@ -1,0 +1,114 @@
+/* Подготовка: обзор, списъци по категории, бюджет с графика, шаблони */
+
+.overview { display: flex; align-items: center; margin-bottom: 26px; background: linear-gradient(120deg, rgba(47, 138, 97, 0.3), rgba(17, 33, 63, 0.85)); }
+.ring { width: 110px; height: 110px; flex-shrink: 0; margin-right: 22px; position: relative; }
+.ring svg { width: 100%; height: 100%; -webkit-transform: rotate(-90deg); transform: rotate(-90deg); }
+.ring b { position: absolute; left: 0; right: 0; top: 50%; margin-top: -18px; text-align: center; font-family: var(--head); font-size: 28px; }
+.ov-text { flex: 1; min-width: 0; }
+.ov-text h2 { margin-bottom: 4px; font-size: 26px; }
+.ov-text p { margin: 0; color: var(--muted); }
+.ov-stats { display: flex; flex-wrap: wrap; }
+.ov-stats div { margin-left: 22px; text-align: center; }
+.ov-stats b { display: block; font-family: var(--head); font-size: 26px; color: var(--gold-soft); }
+.ov-stats span { font-size: 13px; color: var(--muted); }
+.ov-stats .warn b { color: #ff9ca3; }
+@media (max-width: 760px) {
+  .overview { flex-wrap: wrap; }
+  .ring { width: 86px; height: 86px; margin-right: 14px; }
+  .ring b { font-size: 22px; margin-top: -14px; }
+  .ov-stats { width: 100%; margin-top: 14px; justify-content: space-around; }
+  .ov-stats div { margin: 0 6px; }
+}
+
+.list-tools { margin-bottom: 16px; }
+
+/* Категория */
+.cat-card { display: flex; flex-direction: column; }
+.cat-head { display: flex; align-items: center; margin-bottom: 10px; }
+.cat-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; margin-right: 12px; flex-shrink: 0; color: #fff; }
+.cat-head h3 { margin: 0; font-size: 20px; }
+.cat-head .count { margin-left: auto; color: var(--muted); font-weight: 700; font-size: 14px; }
+.cat-card .progress { margin-bottom: 12px; }
+.tasks { list-style: none; padding: 0; margin: 0 0 12px; }
+.task { display: flex; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.task label { display: flex; align-items: center; flex: 1; min-width: 0; cursor: pointer; }
+.task input[type="checkbox"] { margin-right: 10px; flex-shrink: 0; }
+.task .t-text { flex: 1; min-width: 0; word-wrap: break-word; }
+.task.done .t-text { color: var(--soft); text-decoration: line-through; }
+.due { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-left: 8px; white-space: nowrap; background: rgba(255, 255, 255, 0.08); color: var(--muted); }
+.due.soon { background: rgba(233, 185, 92, 0.2); color: var(--gold-soft); }
+.due.late { background: rgba(210, 59, 69, 0.25); color: #ff9ca3; }
+.task .t-btn { width: 32px; height: 32px; min-height: 32px; margin-left: 4px; opacity: .7; }
+.task .t-btn:hover { opacity: 1; }
+.task .t-btn .icon { width: 16px; height: 16px; }
+.task-edit { display: flex; flex: 1; }
+.task-edit .input { min-height: 36px; padding: 6px 10px; margin-right: 6px; }
+.task-edit .input[type="date"] { width: 150px; flex-shrink: 0; }
+.add-task { display: flex; margin-top: auto; }
+.add-task .input { margin-right: 6px; min-width: 0; }
+.add-task .input[type="date"] { width: 150px; flex-shrink: 0; }
+@media (max-width: 480px) {
+  .add-task { flex-wrap: wrap; }
+  .add-task .input:first-child { width: 100%; margin: 0 0 6px; }
+  .add-task .input[type="date"] { flex: 1; width: auto; }
+  .task-edit { flex-wrap: wrap; }
+  .task-edit .input { width: 100%; margin-bottom: 6px; }
+}
+.empty-small { color: var(--soft); font-size: 14px; padding: 8px 4px 14px; }
+
+/* Бюджет */
+.mt { margin-top: 18px; }
+.unit { display: flex; align-items: center; font-weight: 700; color: var(--gold); padding: 0 4px; }
+.row-fields { display: flex; margin: 0 -5px; }
+.row-fields .field { flex: 1; margin-left: 5px; margin-right: 5px; }
+.budget-sum { display: flex; flex-wrap: wrap; margin: 0 -7px 18px; }
+.sum-box { flex: 1 1 150px; margin: 0 7px 10px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); }
+.sum-box span { display: block; color: var(--muted); font-size: 13px; }
+.sum-box b { font-family: var(--head); font-size: 28px; }
+.sum-box.good b { color: var(--green-light); }
+.sum-box.bad b { color: #ff9ca3; }
+.sum-box .progress { margin-top: 8px; height: 6px; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.chart-head h3 { margin: 0 0 8px; }
+.legend { display: flex; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; margin-left: 14px; }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-right: 6px; }
+.lg-plan { background: rgba(233, 185, 92, 0.35); border: 1px solid var(--gold); }
+.lg-spent { background: var(--green-light); }
+.lg-over { background: #ff6b75; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { font-family: var(--body); }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.b-table { width: 100%; border-collapse: collapse; }
+.b-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--soft); padding: 8px 6px; border-bottom: 1px solid var(--line-strong); }
+.b-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.b-table td.num, .b-table th.num { text-align: right; white-space: nowrap; }
+.b-table .over { color: #ff9ca3; font-weight: 700; }
+.b-table input { width: 80px; min-height: 34px; padding: 4px 8px; text-align: right; }
+.b-table tfoot td { font-weight: 800; border-bottom: 0; }
+
+/* Шаблони */
+.tpl h3 { display: flex; align-items: center; }
+.tpl h3 .icon { color: var(--gold); margin-right: 10px; width: 26px; height: 26px; }
+.tpl p { color: var(--muted); }
+.tpl ul { columns: 2; -webkit-columns: 2; font-size: 14px; color: var(--text); margin-bottom: 16px; }
+.tpl li { margin-bottom: 4px; -webkit-column-break-inside: avoid; break-inside: avoid; }
+@media (max-width: 520px) { .tpl ul { columns: 1; -webkit-columns: 1; } }
+
+/* На телефон таблицата с разходи става на карти: всеки ред е отделно каре */
+@media (max-width: 600px) {
+  .b-table thead { display: none; }
+  .b-table, .b-table tbody, .b-table tfoot, .b-table tr, .b-table td { display: block; width: 100%; }
+  .b-table tr { position: relative; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .b-table td { border: 0; padding: 3px 0; text-align: left; }
+  .b-table td.num { display: flex; justify-content: space-between; align-items: center; text-align: right; }
+  .b-table td[data-label]:before { content: attr(data-label); color: var(--soft); font-size: 13px; font-weight: 600; }
+  .b-table td:not(.num)[data-label] { display: flex; justify-content: space-between; }
+  .b-table td.b-name { font-weight: 700; padding-right: 50px; }
+  .b-table td.b-del { position: absolute; top: 6px; right: 0; width: auto; padding: 0; }
+  .b-table td.b-empty { display: none; }
+  .b-table tfoot tr { border-bottom: 0; }
+}
+
+/* Петата категория заема целия ред, за да няма празно място до нея */
+@media (min-width: 601px) { #cats > .cat-card:last-child:nth-child(odd) { width: calc(100% - 18px); } }

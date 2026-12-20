@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Адвент календар | Коледно броене</title>
+<meta name="description" content="24 прозорчета с изненади, всяко се отваря на своята дата.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/advent.css">
+</head>
+<body data-page="advent">
+<main class="site-main">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="page-hero-text">
+        <span class="eyebrow">1 до 24 декември</span>
+        <h1>Адвент календар</h1>
+        <p>Всеки ден се отваря по едно прозорче. Зад него те чака факт, виц, мини рецепта, добро дело, гатанка или идея за подарък.</p>
+      </div>
+      <div class="page-hero-art"><i data-icon="calendar"></i></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="advent-bar card-plain">
+        <div class="advent-progress">
+          <div class="row"><b id="advent-count">0 от 24 отворени</b><span class="spacer"></span><span class="muted small" id="advent-today"></span></div>
+          <div class="progress"><span id="advent-progress" style="width:0"></span></div>
+        </div>
+        <div class="advent-legend">
+          <span><i class="dot dot-open"></i>Отворено</span>
+          <span><i class="dot dot-ready"></i>Може да се отвори</span>
+          <span><i class="dot dot-locked"></i>Заключено</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="advent-reset"><i data-icon="refresh"></i>Нулирай календара</button>
+      </div>
+
+      <div class="advent-board" id="advent-board" aria-label="Прозорчета на адвент календара"></div>
+    </div>
+  </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/advent.js"></script>
+</body>
+</html>

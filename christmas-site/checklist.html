@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1730">
+<title>Подготовка за празниците | Коледно броене</title>
+<meta name="description" content="Списъци за подготовка по категории, срокове, бюджет с графика и готови шаблони.">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/checklist.css">
+</head>
+<body data-page="checklist">
+<main class="site-main">
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="page-hero-text">
+        <span class="eyebrow">Спокойни празници</span>
+        <h1>Подготовка за празниците</h1>
+        <p>Подреди всичко, което трябва да се свърши: подаръци, храна, украса, почистване и картички. Следи сроковете и колко пари си похарчил.</p>
+      </div>
+      <div class="page-hero-art"><i data-icon="checklist"></i></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="overview card" id="overview"></div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="lists"><i data-icon="checklist"></i>Списъци</button>
+        <button class="tab" data-tab="budget"><i data-icon="wallet"></i>Бюджет</button>
+        <button class="tab" data-tab="templates"><i data-icon="book"></i>Готови шаблони</button>
+      </div>
+
+      <!-- Списъци по категории -->
+      <div id="tab-lists">
+        <div class="list-tools">
+          <div class="chips" id="show-filter">
+            <button class="chip active" data-v="all">Всички задачи</button>
+            <button class="chip" data-v="open">Само неготовите</button>
+            <button class="chip" data-v="soon">Със срок до 3 дни</button>
+          </div>
+        </div>
+        <div class="grid grid-2" id="cats"></div>
+      </div>
+
+      <!-- Бюджет -->
+      <div id="tab-budget" class="hidden">
+        <div class="split">
+          <div class="side">
+            <div class="card">
+              <h3>Общ бюджет</h3>
+              <div class="inline-form"><input class="input" id="b-total" type="number" min="0" step="10" placeholder="Например 300"><span class="unit">€</span></div>
+              <p class="hint">Колко общо искаш да похарчиш за празниците.</p>
+            </div>
+            <div class="card mt">
+              <h3>Добави разход</h3>
+              <div class="field"><label for="b-name">За какво</label><input class="input" id="b-name" maxlength="50" placeholder="Например подарък за мама"></div>
+              <div class="field"><label for="b-cat">Категория</label><select class="input" id="b-cat"></select></div>
+              <div class="row-fields">
+                <div class="field"><label for="b-plan">Планирано (€)</label><input class="input" id="b-plan" type="number" min="0" step="1"></div>
+                <div class="field"><label for="b-spent">Похарчено (€)</label><input class="input" id="b-spent" type="number" min="0" step="1"></div>
+              </div>
+              <button class="btn btn-green" id="b-add"><i data-icon="plus"></i>Добави</button>
+            </div>
+          </div>
+          <div class="main">
+            <div class="budget-sum" id="b-sum"></div>
+            <div class="card chart-card">
+              <div class="chart-head"><h3>По категории</h3>
+                <div class="legend"><span><i class="lg-plan"></i>Планирано</span><span><i class="lg-spent"></i>Похарчено</span><span><i class="lg-over"></i>Над плана</span></div></div>
+              <div id="b-chart" class="chart"></div>
+            </div>
+            <div class="card mt">
+              <h3>Разходи</h3>
+              <div class="table-wrap"><table class="b-table" id="b-table"></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Шаблони -->
+      <div id="tab-templates" class="hidden">
+        <p class="muted">Натисни „Добави“ и задачите от шаблона ще влязат в твоите списъци със срокове. Задачи, които вече имаш, няма да се повтарят.</p>
+        <div class="grid grid-2" id="templates"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/common.js"></script>
+<script src="js/checklist.js"></script>
+</body>
+</html>
