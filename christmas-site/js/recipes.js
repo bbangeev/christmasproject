@@ -25,6 +25,26 @@
     sweet: '<svg viewBox="0 0 100 100"><path d="M50 18l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#d8a15a"/><path d="M50 28l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><circle cx="30" cy="78" r="10" fill="#c98a45"/><circle cx="30" cy="78" r="6" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="70" cy="80" r="8" fill="#e0b070"/></svg>'
   };
 
+  /* Снимка на ястието (images/recipes/<id>.jpg) или рисунката, ако няма */
+  var PHOTOS = typeof RECIPE_PHOTOS !== 'undefined' ? RECIPE_PHOTOS : {};
+  function photoSrc(r) { return PHOTOS[r.id] ? 'images/recipes/' + r.id + '.jpg' : ''; }
+  function cardArt(r) {
+    var src = photoSrc(r);
+    return src ? '<img class="rc-photo" src="' + src + '" alt="' + XM.esc(r.title) + '" loading="lazy">' : ART[r.cat];
+  }
+  function creditText(p) { return 'Снимка: ' + XM.esc(p.a) + ', ' + XM.esc(p.l) + ', Wikimedia Commons'; }
+  function renderCredits() {
+    var el = $('#photo-credits'), html = '';
+    if (!el) return;
+    for (var i = 0; i < RECIPES.length; i++) {
+      var r = RECIPES[i], p = PHOTOS[r.id];
+      if (!p) continue;
+      html += '<li><b>' + XM.esc(r.title) + '</b>: ' + XM.esc(p.a) + ', ' + XM.esc(p.l) +
+        ' (<a href="' + XM.esc(p.u) + '" target="_blank" rel="noopener">източник</a>)</li>';
+    }
+    el.innerHTML = html;
+  }
+
   /* ---------------------------------------------------------------
      Списък с рецепти
      --------------------------------------------------------------- */
@@ -54,7 +74,7 @@
       n++;
       var fav = favs.indexOf(r.id) !== -1;
       html += '<div class="card recipe-card fade-in" data-open="' + r.id + '" tabindex="0" role="button">' +
-        '<div class="rc-art ' + r.cat + '">' + ART[r.cat] +
+        '<div class="rc-art ' + r.cat + (photoSrc(r) ? ' has-photo' : '') + '">' + cardArt(r) +
           '<button class="btn btn-icon btn-ghost rc-fav' + (fav ? ' on' : '') + '" data-fav="' + r.id + '" aria-label="Любима">' + XM.icon(fav ? 'heartFill' : 'heart') + '</button></div>' +
         '<div class="rc-body"><div><span class="' + CAT[r.cat][1] + '">' + CAT[r.cat][0] + '</span><span class="tag">' + XM.esc(r.region) + '</span></div>' +
         '<h3>' + XM.esc(r.title) + '</h3><p>' + XM.esc(r.meaning.split('. ')[0]) + '.</p>' +
@@ -110,7 +130,10 @@
         (s[1] ? '<button class="btn btn-ghost btn-sm" data-timer="' + i + '">' + XM.icon('timer') + timeText(s[1]) + '</button>' : '') + '</li>';
     }
     var fav = favs.indexOf(r.id) !== -1;
+    var ph = PHOTOS[r.id];
     var m = XM.modal('<div class="recipe-view">' +
+      (ph ? '<figure class="rv-photo"><img src="' + photoSrc(r) + '" alt="' + XM.esc(r.title) + '">' +
+        '<figcaption><a href="' + XM.esc(ph.u) + '" target="_blank" rel="noopener">' + creditText(ph) + '</a></figcaption></figure>' : '') +
       '<span class="eyebrow">' + XM.esc(r.region) + '</span><h2>' + XM.esc(r.title) + '</h2>' +
       '<div class="rv-tags"><span class="' + CAT[r.cat][1] + '">' + CAT[r.cat][0] + '</span><span class="tag">' + timeText(r.time) + '</span><span class="tag">' + DIFF[r.diff] + '</span></div>' +
       '<div class="rv-story"><div><h4>' + XM.icon('map') + 'Откъде идва</h4><p>' + XM.esc(r.origin) + '</p></div>' +
@@ -331,6 +354,7 @@
   }
 
   XM.ready(function () {
+    renderCredits();
     // Региони за падащото меню
     var regions = [];
     for (var i = 0; i < RECIPES.length; i++) if (regions.indexOf(RECIPES[i].region) === -1) regions.push(RECIPES[i].region);

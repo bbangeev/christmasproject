@@ -121,3 +121,19 @@
   .print-area h2 { font-size: 18px; margin-top: 16px; }
   .print-area li { margin-bottom: 4px; }
 }
+
+/* Снимки на ястията */
+.rc-art.has-photo { height: 170px; background: #1b2a44; overflow: hidden; }
+.rc-art .rc-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rc-art.has-photo .rc-fav { background: rgba(11, 23, 48, 0.55); border-radius: 50%; }
+.rv-photo { margin: -4px 0 16px; border-radius: 14px; overflow: hidden; background: #1b2a44; position: relative; }
+.rv-photo img { display: block; width: 100%; height: 300px; object-fit: cover; }
+.rv-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 12px 6px; font-size: 11px; text-align: right; background: linear-gradient(transparent, rgba(0, 0, 0, 0.65)); }
+.rv-photo figcaption a { color: rgba(255, 255, 255, 0.85); text-decoration: none; }
+.photo-credits { margin-top: 22px; font-size: 14px; }
+.photo-credits summary { cursor: pointer; font-weight: 700; color: var(--gold-soft); }
+.photo-credits ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); }
+.photo-credits li { margin-bottom: 4px; word-wrap: break-word; }
+.photo-credits a { color: var(--gold); }
+@media (max-width: 760px) { .rv-photo { margin-right: 36px; } .rv-photo img { height: 200px; } .rc-art.has-photo { height: 190px; } }
+@media print { .rv-photo, .photo-credits { display: none; } }
